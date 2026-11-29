@@ -39,6 +39,15 @@ tier = "T2"
 state = "reviewed"
 note = "Shown on any screen when the service refuses a request with the error code `assignee_not_member`, in place of the service's own English."
 
+[api_error.assurance_config_stale]
+en = "Someone else saved the District Assurance configuration first. Review their changes and try again."
+fr = "Quelqu'un d'autre a enregistré la configuration de District Assurance en premier. Passez ses modifications en revue et réessayez."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `assurance_config_stale`, in place of the service's own English."
+
 [api_error.attachment_unsupported]
 en = "That kind of attachment cannot be sent on this channel."
 fr = "Ce type de pièce jointe ne peut pas être envoyé sur ce canal."

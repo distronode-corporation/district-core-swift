@@ -6,6 +6,11 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [9.0.1] - 2026-11-29
+
+One new server error message in English and French, and a stricter base64url decoder. No
+public API signature changes.
+
 ### Added
 
 - CI's `repeatable` job builds the package in release twice from clean and fails unless every
@@ -1189,7 +1194,8 @@ on 1.0.0.
   100% line coverage, gitleaks, zizmor and a public-hygiene check, plus a macOS job
   that builds for iOS and macOS.
 
-[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.0.0...HEAD
+[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.0.1...HEAD
+[9.0.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.0.1
 [9.0.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.0.0
 [8.6.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/8.6.0
 [8.5.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/8.5.0

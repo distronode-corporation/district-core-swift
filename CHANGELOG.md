@@ -18,6 +18,12 @@ All notable changes to this package are recorded here. The format is based on
   `assurance_config_stale` (English and French), with its generated catalog entry, accessor
   and table row (#114).
 
+### Fixed
+
+- `Base64URL.decode` refuses any input with a character outside the base64url alphabet
+  (`A-Z a-z 0-9 - _`). It used to accept `+`, `/` and `=` padding, because it handed the
+  string to `Data(base64Encoded:)`, which takes the standard alphabet (#104).
+
 ## [9.0.0] - 2026-11-23
 
 The sign-in fixes that keep a session refresh from eating a newer login, and the contract

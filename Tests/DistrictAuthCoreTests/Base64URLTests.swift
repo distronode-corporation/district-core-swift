@@ -55,4 +55,29 @@ final class Base64URLTests: XCTestCase {
         XCTAssertNil(Base64URL.decode("A"))
         XCTAssertNil(Base64URL.decode("!!!!"))
     }
+
+    func testRejectsALongerInputWithARemainderOfOne() {
+        XCTAssertNil(Base64URL.decode("AAAAA"))
+        XCTAssertNil(Base64URL.decode(Self.rfc7636Encoded + "A"))
+    }
+
+    /// `+`, `/` and `=` belong to standard base64, not base64url. Each input below
+    /// would decode through `Data(base64Encoded:)` if it reached it, so a nil here
+    /// can only come from the alphabet check.
+    func testRejectsTheStandardAlphabetAndPadding() {
+        XCTAssertEqual(Data(base64Encoded: "+/8="), Data([0xFB, 0xFF]))
+        XCTAssertNil(Base64URL.decode("+/8"))
+        XCTAssertNil(Base64URL.decode("-_8="))
+        XCTAssertNil(Base64URL.decode("+_8"))
+        XCTAssertNil(Base64URL.decode("-/8"))
+        XCTAssertNil(Base64URL.decode("AAA="))
+        XCTAssertNil(Base64URL.decode("AA=="))
+    }
+
+    func testRejectsBytesOutsideTheAlphabet() {
+        XCTAssertNil(Base64URL.decode("AA A"))
+        XCTAssertNil(Base64URL.decode("AAA\n"))
+        XCTAssertNil(Base64URL.decode("AA.A"))
+        XCTAssertNil(Base64URL.decode("AAé"))
+    }
 }

@@ -19,12 +19,21 @@ public enum Base64URL {
             .replacingOccurrences(of: "=", with: "")
     }
 
-    /// Decode a base64url string, restoring the padding base64 requires.
+    /// The base64url alphabet (RFC 4648 section 5), as UTF-8 bytes.
+    private static let alphabet = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".utf8)
+
+    /// Decode an unpadded base64url string, restoring the padding base64 requires.
     ///
     /// Returns nil rather than throwing: every caller here is parsing
-    /// attacker-reachable input (a callback URL) and has a "reject this
+    /// attacker-reachable input (a JWT segment) and has a "reject this
     /// response" branch already.
+    ///
+    /// Input with any byte outside the base64url alphabet is refused before the
+    /// substitutions below. Without this check, `+`, `/` and `=` would reach
+    /// `Data(base64Encoded:)`, which accepts the standard alphabet and padding.
     public static func decode(_ string: String) -> Data? {
+        let inAlphabet = string.utf8.allSatisfy { alphabet.contains($0) }
+        guard inAlphabet else { return nil }
         var base64 = string
             .replacingOccurrences(of: "-", with: "+")
             .replacingOccurrences(of: "_", with: "/")

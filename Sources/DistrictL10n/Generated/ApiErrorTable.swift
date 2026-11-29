@@ -97,6 +97,7 @@ enum ApiErrorTable {
         case "audition_busy": return ApiErrorCopy.auditionBusy
         case "audition_daily_cap": return ApiErrorCopy.auditionDailyCap
         case "pin_conflict": return ApiErrorCopy.pinConflict
+        case "assurance_config_stale": return ApiErrorCopy.assuranceConfigStale
         case "audition_unavailable": return ApiErrorCopy.auditionUnavailable
         case "workflow_draft_not_found": return ApiErrorCopy.workflowDraftNotFound
         case "workflow_draft_dry_run_stale": return ApiErrorCopy.workflowDraftDryRunStale

@@ -69,6 +69,9 @@ package enum ApiErrorCopy {
     /// `api_error.assignee_not_member`
     package static var assigneeNotMember: String { L10nRuntime.locale == .frCA ? "Cette personne n'est pas membre de cet espace de travail. Ajoutez-la d'abord à l'équipe." : "That person is not a member of this workspace. Add them to the team first." }
 
+    /// `api_error.assurance_config_stale`
+    package static var assuranceConfigStale: String { L10nRuntime.locale == .frCA ? "Quelqu'un d'autre a enregistré la configuration de District Assurance en premier. Passez ses modifications en revue et réessayez." : "Someone else saved the District Assurance configuration first. Review their changes and try again." }
+
     /// `api_error.attachment_unsupported`
     package static var attachmentUnsupported: String { L10nRuntime.locale == .frCA ? "Ce type de pièce jointe ne peut pas être envoyé sur ce canal." : "That kind of attachment cannot be sent on this channel." }
 

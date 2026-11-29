@@ -58,7 +58,8 @@ final class Base64URLTests: XCTestCase {
 
     func testRejectsALongerInputWithARemainderOfOne() {
         XCTAssertNil(Base64URL.decode("AAAAA"))
-        XCTAssertNil(Base64URL.decode(Self.rfc7636Encoded + "A"))
+        // 43 + 2 = 45 characters, a remainder of 1.
+        XCTAssertNil(Base64URL.decode(Self.rfc7636Encoded + "AA"))
     }
 
     /// `+`, `/` and `=` belong to standard base64, not base64url. Each input below

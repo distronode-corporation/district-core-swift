@@ -1,11 +1,11 @@
 {
-  "signed_off_by": "Sean Dean, by approving this file's pull request, 2026-11-23. The 2 French strings new since 8.6.0 were reviewed by an AI agent and approved as written.",
-  "release": "9.0.0",
-  "commit": "6e4194944699ab656dd3d8e6bb923a72cb8ed0a8",
+  "signed_off_by": "Sean Dean, by approving this file's pull request. The 1 French string new since 9.0.0 (assurance_config_stale) was reviewed by an AI agent and is proposed as written.",
+  "release": "9.0.1",
+  "commit": "a0fb24342c984a2896784f90f83058eaa8642b12",
   "catalogs": [
     {
       "path": "l10n/api_errors.toml",
-      "sha256": "b508465ae6e9395b250a4e5f5aa845c9421ffb3fd30f14b10d6153ac15cf8ace"
+      "sha256": "fcfd70b1ef25c2193a9af9ad9cf0dfbffbe7c349096f98f9e6f80eaf92d884f7"
     },
     {
       "path": "l10n/core.toml",

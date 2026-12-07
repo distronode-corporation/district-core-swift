@@ -88,6 +88,10 @@ final class AccessClaimsTests: XCTestCase {
         XCTAssertNil(AccessClaims(jwt: jwt(payload: #"{"sub":"u","did":["d"],"exp":1}"#)))
         XCTAssertNil(AccessClaims(jwt: jwt(payload: #"{"sub":"u","did":"d","exp":"1790433900"}"#)))
         XCTAssertNil(AccessClaims(jwt: jwt(payload: #"{"sub":"u","did":"d","exp":null}"#)))
+        // A fractional `exp` (#106), and a whole number written with a fraction, which the
+        // server never writes either.
+        XCTAssertNil(AccessClaims(jwt: jwt(payload: #"{"sub":"u","did":"d","exp":1.5}"#)))
+        XCTAssertNil(AccessClaims(jwt: jwt(payload: #"{"sub":"u","did":"d","exp":1790433900.0}"#)))
         XCTAssertNil(AccessClaims(jwt: jwt(payload: #"{"sub":null,"did":"d","exp":1}"#)))
     }
 

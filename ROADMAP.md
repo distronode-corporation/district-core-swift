@@ -1,17 +1,18 @@
 # Roadmap
 
-The near-term plan for District Core for Swift. This repository has no open issues, so the list
-is taken from the repository's own unfinished items, each named with where it comes from. This roadmap covers the next twelve months, to November 2027. Items have no dates of their own:
+The near-term plan for District Core for Swift, taken from the repository's open issues and its
+own unfinished items, each named with where it comes from. This roadmap covers the next twelve months, to November 2027. Items have no dates of their own:
 an item is done when the change that does it is merged and released, and it then leaves this
 list for [CHANGELOG.md](CHANGELOG.md). Anything here can change; open an issue to
 discuss an item or to propose a new one.
 
 ## Near term
 
-- **A repeatable build.** One open pull request adds a CI job that builds the package in
-  release twice from clean and compares every object file and module byte for byte
-  ([#101](https://github.com/distronode-corporation/district-core-swift/pull/101)). The plan is
-  to merge it once it is green, so every change to `main` is checked for it.
+- **A sign-out that revokes the live token after a refused store write.** When a rotation's
+  store write is refused, the live successor exists only in memory, and a sign-out then revokes
+  the spent copy on disk and drops the live one unrevoked. The sign-out should hand the live
+  token to the revoke outbox first
+  ([#97](https://github.com/distronode-corporation/district-core-swift/issues/97)).
 - **Models for the fixtures that have none yet.** The contract gate lists, by name, the
   service's recorded responses that have no Swift model yet: the Inbox thread-assignment read,
   and three web settings areas the apps have no screen for (the agent's picture library, the

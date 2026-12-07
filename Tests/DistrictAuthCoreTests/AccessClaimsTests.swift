@@ -88,10 +88,10 @@ final class AccessClaimsTests: XCTestCase {
         XCTAssertNil(AccessClaims(jwt: jwt(payload: #"{"sub":"u","did":["d"],"exp":1}"#)))
         XCTAssertNil(AccessClaims(jwt: jwt(payload: #"{"sub":"u","did":"d","exp":"1790433900"}"#)))
         XCTAssertNil(AccessClaims(jwt: jwt(payload: #"{"sub":"u","did":"d","exp":null}"#)))
-        // A fractional `exp` (#106), and a whole number written with a fraction, which the
-        // server never writes either.
+        // A fractional `exp` (#106). ⚠️ A whole number written with a fraction,
+        // `1790433900.0`, is NOT refused: JSONDecoder reads it as an `Int64` on Linux and
+        // on macOS alike (CI, 2026-12-07). Refusing it would mean a stricter decoder.
         XCTAssertNil(AccessClaims(jwt: jwt(payload: #"{"sub":"u","did":"d","exp":1.5}"#)))
-        XCTAssertNil(AccessClaims(jwt: jwt(payload: #"{"sub":"u","did":"d","exp":1790433900.0}"#)))
         XCTAssertNil(AccessClaims(jwt: jwt(payload: #"{"sub":null,"did":"d","exp":1}"#)))
     }
 

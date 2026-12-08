@@ -15,7 +15,7 @@ reviews:
       instructions: >-
         The package depends on swift-crypto alone, pinned with exact:. Flag a
         new package dependency and a version requirement that is not exact.
-    - path: "contracts/**"
+    - path: "contracts/**/*.json"
       instructions: >-
         These files mirror the service's own fixture sets and change only when
         the service changes them (CONTRIBUTING.md). Flag a change here that the

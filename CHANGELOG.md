@@ -6,6 +6,13 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- A sign-out after a rotation whose store write was refused revokes the live successor.
+  `TokenRefreshCoordinator.forget()` hands a successor held only in memory to the revoke
+  outbox before it wipes the store, and `SignOutCoordinator` no longer revokes the spent
+  predecessor still on disk in that state (#97).
+
 ## [9.0.1] - 2026-11-29
 
 One new server error message in English and French, and a stricter base64url decoder. No

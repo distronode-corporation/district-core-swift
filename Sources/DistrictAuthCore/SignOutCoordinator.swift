@@ -105,6 +105,12 @@ public struct SignOutCoordinator: Sendable {
     // ── Internals ────────────────────────────────────────────────────────────
 
     private func revokeCurrentSession() async {
+        // ⛔ A RESCUED SUCCESSOR MAKES THE STORED SESSION THE SPENT PREDECESSOR
+        // (#97). The server has already rotated it, so revoking it ends nothing;
+        // the live credential is the rescue, and ``TokenRefreshCoordinator/forget()``
+        // hands it to the outbox before the wipe.
+        guard await coordinator.unpersistedSession == nil else { return }
+
         // ⛔ READ BEFORE ANYTHING WIPES IT. `forget()` clears the store, so this
         // is the last moment the credential exists on this device.
         guard let session = try? await store.read() else { return }

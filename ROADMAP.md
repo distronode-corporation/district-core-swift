@@ -8,11 +8,6 @@ discuss an item or to propose a new one.
 
 ## Near term
 
-- **A sign-out that revokes the live token after a refused store write.** When a rotation's
-  store write is refused, the live successor exists only in memory, and a sign-out then revokes
-  the spent copy on disk and drops the live one unrevoked. The sign-out should hand the live
-  token to the revoke outbox first
-  ([#97](https://github.com/distronode-corporation/district-core-swift/issues/97)).
 - **Models for the fixtures that have none yet.** The contract gate lists, by name, the
   service's recorded responses that have no Swift model yet: the Inbox thread-assignment read,
   and three web settings areas the apps have no screen for (the agent's picture library, the

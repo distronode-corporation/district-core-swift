@@ -68,7 +68,7 @@ public actor TokenRefreshCoordinator {
     /// ⛔ WHEN THIS IS NON-NIL, THE COPY ON DISK IS THE SPENT PREDECESSOR AND
     /// MUST NOT BE READ. Presenting it is the replay that revokes the family.
     /// ``acquire()`` therefore prefers this over ``TokenStore/read()``.
-    private var unpersistedSession: PersistedSession?
+    private(set) var unpersistedSession: PersistedSession?
 
     /// The one refresh allowed to be outstanding. Concurrent callers await its
     /// value instead of starting their own.
@@ -157,7 +157,7 @@ public actor TokenRefreshCoordinator {
     /// generation check, its rejection's ``TokenStore/clear()`` wiping the session
     /// the login had just written, or its success overwriting it with the old
     /// session's successor. The abandoned task and any rescue the old session
-    /// left are dropped with it, as a sign-out drops them.
+    /// left are dropped with it.
     ///
     /// ⛔ AND IT HOLDS THE SINGLE-FLIGHT GATE FOR ITS OWN WRITE, as ``accessToken()`` does
     /// for a refresh: the store serialises nothing (see the ⛔ on
@@ -283,23 +283,25 @@ public actor TokenRefreshCoordinator {
         return true
     }
 
-    /// Local sign-out. The caller is responsible for
-    /// `POST /api/auth/native/revoke`.
+    /// Local sign-out. The caller revokes the stored session (`POST /api/auth/native/revoke`);
+    /// a rescued successor, the stored copy being its spent predecessor, goes to ``outbox``
+    /// here before the wipe, as ``discard(_:)`` hands one over, or nothing tracks it (#97).
     ///
-    /// ⛔ THE IN-MEMORY CREDENTIALS GO FIRST, BEFORE THE SUSPENDING DISK WIPE.
-    /// Doing the disk work first would leave a window in which this actor still
-    /// hands a live access token to a request racing the sign-out.
-    ///
-    /// ⛔ AND A REFRESH IN FLIGHT IS FENCED OFF, NOT AWAITED. Bumping
-    /// ``generation`` makes its answer land nowhere (see the ⛔ there), and
-    /// dropping ``inFlight`` stops a caller after the sign-out from latching
-    /// onto the old session's outcome.
+    /// ⛔ THE IN-MEMORY CREDENTIALS GO FIRST, BEFORE THE SUSPENDING DISK WIPE, or
+    /// a request racing the sign-out is handed a live access token. A refresh in
+    /// flight is FENCED OFF, NOT AWAITED: bumping ``generation`` makes its answer
+    /// land nowhere (see the ⛔ there), and dropping ``inFlight`` stops a later
+    /// caller from latching onto the old session's outcome.
     public func forget() async {
         generation += 1
         inFlight = nil
         cachedAccessToken = nil
         cachedAccessTokenExpiresAt = 0
+        let rescued = unpersistedSession
         unpersistedSession = nil
+        if let rescued {
+            await outbox.revoke(rescued.refreshToken)
+        }
         try? await store.clear()
     }
 

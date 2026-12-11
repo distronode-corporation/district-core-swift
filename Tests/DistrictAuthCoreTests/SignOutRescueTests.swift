@@ -128,6 +128,23 @@ final class SignOutRescueTests: XCTestCase {
         await expectNil { await rig.refresh.unpersistedSession }
     }
 
+    /// ⛔ A LOGIN THAT LANDS WHILE THE RESCUE'S REVOKE IS ON THE WIRE OWNS THE
+    /// STORE: the sign-out's wipe is skipped, so the new session survives.
+    func testALoginDuringTheRescueRevokeKeepsItsSession() async {
+        let client = HeldRevokeClient()
+        let rig = await rescued(revoke: client)
+
+        let forgetting = Task { await rig.refresh.forget() }
+        await waitUntil { await client.held }
+        await rig.refresh.adopt(AuthFixtures.tokens(index: 9), deviceId: "device-abc")
+        await client.release()
+        await forgetting.value
+
+        await expectEqual(["refresh-2"]) { await client.presented }
+        await expectEqual("refresh-9") { await rig.store.session?.refreshToken }
+        await expectEqual(.available("access-9")) { await rig.refresh.accessToken() }
+    }
+
     /// ⚠️ WITHOUT A RESCUE, `forget()` SENDS NOTHING: the stored session is the
     /// caller's to revoke, as before.
     func testForgetWithoutARescueSendsNothing() async {
@@ -146,5 +163,24 @@ final class SignOutRescueTests: XCTestCase {
         await expectEqual(0) { await client.callCount }
         await expectNil { await store.revokePending }
         await expectNil { await store.session }
+    }
+}
+
+/// A ``RevokeClient`` whose calls park until released, then accept.
+private actor HeldRevokeClient: RevokeClient {
+    private(set) var presented: [String] = []
+    private(set) var held = false
+    private var waiter: CheckedContinuation<Void, Never>?
+
+    func release() {
+        waiter?.resume()
+        waiter = nil
+    }
+
+    func revoke(refreshToken: String) async -> RevokeOutcome {
+        presented.append(refreshToken)
+        held = true
+        await withCheckedContinuation { waiter = $0 }
+        return .accepted
     }
 }

@@ -284,16 +284,15 @@ public actor TokenRefreshCoordinator {
     }
 
     /// Local sign-out. The caller revokes the stored session (`POST /api/auth/native/revoke`);
-    /// a rescued successor, the stored copy being its spent predecessor, goes to ``outbox``
-    /// here before the wipe, as ``discard(_:)`` hands one over, or nothing tracks it (#97).
+    /// a rescued successor (its spent predecessor is the stored copy) goes to ``outbox``
+    /// here, recorded durably before the wipe, or nothing tracks it (#97).
     ///
-    /// ⛔ THE IN-MEMORY CREDENTIALS GO FIRST, BEFORE THE SUSPENDING DISK WIPE, or
-    /// a request racing the sign-out is handed a live access token. A refresh in
-    /// flight is FENCED OFF, NOT AWAITED: bumping ``generation`` makes its answer
-    /// land nowhere (see the ⛔ there), and dropping ``inFlight`` stops a later
-    /// caller from latching onto the old session's outcome.
+    /// ⛔ THE IN-MEMORY CREDENTIALS GO FIRST, or a request racing the sign-out is handed a
+    /// live access token, and a refresh in flight is FENCED OFF, NOT AWAITED (see
+    /// ``generation``). ⛔ A LOGIN DURING THE REVOKE OWNS THE STORE: the wipe is skipped.
     public func forget() async {
         generation += 1
+        let started = generation
         inFlight = nil
         cachedAccessToken = nil
         cachedAccessTokenExpiresAt = 0
@@ -302,6 +301,7 @@ public actor TokenRefreshCoordinator {
         if let rescued {
             await outbox.revoke(rescued.refreshToken)
         }
+        guard generation == started else { return }
         try? await store.clear()
     }
 

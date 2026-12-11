@@ -11,7 +11,8 @@ All notable changes to this package are recorded here. The format is based on
 - A sign-out after a rotation whose store write was refused revokes the live successor.
   `TokenRefreshCoordinator.forget()` hands a successor held only in memory to the revoke
   outbox before it wipes the store, and `SignOutCoordinator` no longer revokes the spent
-  predecessor still on disk in that state (#97).
+  predecessor still on disk in that state. A login that lands while that revoke is on the wire
+  keeps its session: `forget()` then skips the wipe (#97).
 
 ## [9.0.1] - 2026-11-29
 

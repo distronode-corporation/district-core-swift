@@ -6,6 +6,24 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- `TokenRefreshCoordinator.forget(revokingWith:)` takes an optional `RevokeClient`. With one,
+  `forget` itself revokes the live credential through the revoke outbox before the wipe,
+  choosing it after the session is fenced off from refreshes. `forget()` with no argument
+  behaves as before, except for the fix below.
+
+### Fixed
+
+- A sign-out after a rotation whose store write was refused revokes the live successor, which
+  until then lived only in memory, instead of the spent predecessor still on disk.
+  `SignOutCoordinator.signOut()` now calls `forget(revokingWith:)`, and `forget()` on its own
+  hands such a successor to the revoke outbox before the wipe. A login that lands while that
+  revoke is on the wire keeps its session: the wipe is then skipped (#97).
+- A login over a session that holds such a successor revokes it.
+  `TokenRefreshCoordinator.adopt(_:deviceId:)` hands it to the revoke outbox, recorded before
+  the login's own write, instead of dropping it.
+
 ## [9.0.1] - 2026-11-29
 
 One new server error message in English and French, and a stricter base64url decoder. No

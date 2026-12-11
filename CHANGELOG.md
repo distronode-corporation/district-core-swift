@@ -20,6 +20,9 @@ All notable changes to this package are recorded here. The format is based on
   `SignOutCoordinator.signOut()` now calls `forget(revokingWith:)`, and `forget()` on its own
   hands such a successor to the revoke outbox before the wipe. A login that lands while that
   revoke is on the wire keeps its session: the wipe is then skipped (#97).
+- A login over a session that holds such a successor revokes it.
+  `TokenRefreshCoordinator.adopt(_:deviceId:)` hands it to the revoke outbox, recorded before
+  the login's own write, instead of dropping it.
 
 ## [9.0.1] - 2026-11-29
 

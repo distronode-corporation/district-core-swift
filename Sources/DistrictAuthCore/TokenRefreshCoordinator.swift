@@ -52,7 +52,8 @@ public actor TokenRefreshCoordinator {
     /// effective token lifetime shrinks meaningfully.
     public static let earlyRefreshMarginMilliseconds: Int64 = 60000
 
-    private let store: any TokenStore
+    /// Internal, not private, only for ``repersistRescuedSession(_:)`` in its own file.
+    let store: any TokenStore
     private let refreshClient: any RefreshClient
     private let outbox: RevokeOutbox
     private let now: @Sendable () -> Int64
@@ -156,8 +157,8 @@ public actor TokenRefreshCoordinator {
     /// still on the wire for the replaced session had its answer pass the
     /// generation check, its rejection's ``TokenStore/clear()`` wiping the session
     /// the login had just written, or its success overwriting it with the old
-    /// session's successor. The abandoned task and any rescue the old session
-    /// left are dropped with it.
+    /// session's successor. The abandoned task is dropped with it, and a rescue the
+    /// old session held goes to ``outbox`` first, durably, as in ``forget(revokingWith:)``.
     ///
     /// ⛔ AND IT HOLDS THE SINGLE-FLIGHT GATE FOR ITS OWN WRITE, as ``accessToken()`` does
     /// for a refresh: the store serialises nothing (see the ⛔ on
@@ -167,6 +168,7 @@ public actor TokenRefreshCoordinator {
         generation += 1
         let started = generation
         inFlight = nil
+        let rescued = unpersistedSession
         unpersistedSession = nil
         // ⛔ THE OUTGOING SESSION'S ACCESS TOKEN GOES WITH IT. The fast path in
         // ``accessToken()`` runs before the gate check, so a caller arriving
@@ -176,6 +178,9 @@ public actor TokenRefreshCoordinator {
         cachedAccessToken = nil
         cachedAccessTokenExpiresAt = 0
         let task = Task<AccessTokenOutcome, Never> { [self] in
+            if let rescued {
+                await outbox.revoke(rescued.refreshToken)
+            }
             let outcome = await adoptRotated(tokens, deviceId: deviceId, generation: started)
             if generation == started {
                 inFlight = nil
@@ -429,23 +434,6 @@ public actor TokenRefreshCoordinator {
         guard generation == started else { return await supersededOutcome() }
         unpersistedSession = nil
         return await performRefresh(rescued, generation: started)
-    }
-
-    /// Try again to write a successor an earlier rotation could not persist.
-    ///
-    /// Best effort: if it still fails, the in-memory copy stays authoritative
-    /// and the marker stays set, which is exactly the state
-    /// ``adoptRotated(_:deviceId:)`` left behind. ⚠️ THE WRITE IS ALL IT DOES: the
-    /// callers clear the marker and the rescue slot behind their own guard.
-    private func repersistRescuedSession(_ rescued: PersistedSession) async -> Bool {
-        do {
-            try await store.write(rescued)
-            return true
-        } catch {
-            // Deliberately silent. The rescue and the marker both stay, so the
-            // next refresh carries the same rescue (CodeRabbit, 2026-11-23).
-            return false
-        }
     }
 
     private func performRefresh(_ current: PersistedSession, generation started: Int) async -> AccessTokenOutcome {

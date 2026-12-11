@@ -283,14 +283,11 @@ public actor TokenRefreshCoordinator {
         return true
     }
 
-    /// Local sign-out. The caller revokes the stored session (`POST /api/auth/native/revoke`);
-    /// a rescued successor (its spent predecessor is the stored copy) goes to ``outbox``
-    /// here, recorded durably before the wipe, or nothing tracks it (#97).
-    ///
-    /// ⛔ THE IN-MEMORY CREDENTIALS GO FIRST, or a request racing the sign-out is handed a
-    /// live access token, and a refresh in flight is FENCED OFF, NOT AWAITED (see
-    /// ``generation``). ⛔ A LOGIN DURING THE REVOKE OWNS THE STORE: the wipe is skipped.
-    public func forget() async {
+    /// Local sign-out. With `revokeClient` (``SignOutCoordinator``) the live credential is revoked
+    /// through the outbox, chosen AFTER the fence so no refresh moves it: a rescued successor, else
+    /// the stored session (#97); without one only a rescue goes, through ``outbox``. ⛔ MEMORY FIRST,
+    /// a refresh in flight is FENCED OFF (``generation``), and a login during the revoke keeps the store.
+    public func forget(revokingWith revokeClient: (any RevokeClient)? = nil) async {
         generation += 1
         let started = generation
         inFlight = nil
@@ -298,8 +295,11 @@ public actor TokenRefreshCoordinator {
         cachedAccessTokenExpiresAt = 0
         let rescued = unpersistedSession
         unpersistedSession = nil
+        let signOut = revokeClient.map { RevokeOutbox(store: store, client: $0) }
         if let rescued {
-            await outbox.revoke(rescued.refreshToken)
+            await (signOut ?? outbox).revoke(rescued.refreshToken)
+        } else if let signOut, let session = try? await store.read() {
+            await signOut.revoke(session.refreshToken)
         }
         guard generation == started else { return }
         try? await store.clear()

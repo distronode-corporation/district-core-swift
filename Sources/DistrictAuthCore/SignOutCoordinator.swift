@@ -35,7 +35,7 @@ import Foundation
 /// duration of the network call, which is the longest part of a sign-out.
 public struct SignOutCoordinator: Sendable {
     private let coordinator: TokenRefreshCoordinator
-    private let store: any TokenStore
+    private let revokeClient: any RevokeClient
     private let outbox: RevokeOutbox
 
     /// ⚠️ TAKES THE ONE ``TokenRefreshCoordinator``, NEVER BUILDS ONE. Two
@@ -47,7 +47,7 @@ public struct SignOutCoordinator: Sendable {
         revokeClient: any RevokeClient
     ) {
         self.coordinator = coordinator
-        self.store = store
+        self.revokeClient = revokeClient
         outbox = RevokeOutbox(store: store, client: revokeClient)
     }
 
@@ -67,9 +67,16 @@ public struct SignOutCoordinator: Sendable {
     /// revoked and not recorded in the outbox either, because the token to
     /// record is exactly what could not be read. It expires on the server's own
     /// 60-day schedule.
+    ///
+    /// ⛔ THE COORDINATOR CHOOSES WHAT TO REVOKE, AFTER ITS FENCE (#97). After a
+    /// rotation whose store write was refused, the live successor is its rescue
+    /// and the stored copy is the spent predecessor; a sign-out that read the
+    /// store itself revoked the dead copy and the wipe dropped the live one, and
+    /// a check made here could be outrun by a refresh before the wipe. Read once
+    /// the session is fenced, the choice cannot move. See
+    /// ``TokenRefreshCoordinator/forget(revokingWith:)``.
     public func signOut() async {
-        await revokeCurrentSession()
-        await coordinator.forget()
+        await coordinator.forget(revokingWith: revokeClient)
     }
 
     /// Finish a sign-out whose revoke never reached the server.
@@ -100,24 +107,5 @@ public struct SignOutCoordinator: Sendable {
     /// entry to be discarded while the credential is still live.
     public func drainPendingRevoke() async {
         await outbox.drain()
-    }
-
-    // ── Internals ────────────────────────────────────────────────────────────
-
-    private func revokeCurrentSession() async {
-        // ⛔ A RESCUED SUCCESSOR MAKES THE STORED SESSION THE SPENT PREDECESSOR
-        // (#97). The server has already rotated it, so revoking it ends nothing;
-        // the live credential is the rescue, and ``TokenRefreshCoordinator/forget()``
-        // hands it to the outbox before the wipe.
-        guard await coordinator.unpersistedSession == nil else { return }
-
-        // ⛔ READ BEFORE ANYTHING WIPES IT. `forget()` clears the store, so this
-        // is the last moment the credential exists on this device.
-        guard let session = try? await store.read() else { return }
-
-        // ⛔ DURABLE FIRST, THEN THE NETWORK, AND A HELD ENTRY IS CHASED BEFORE
-        // IT IS REPLACED. See ``RevokeOutbox``: the window the ordering closes is
-        // a process death between the revoke and the wipe.
-        await outbox.revoke(session.refreshToken)
     }
 }

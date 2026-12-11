@@ -96,22 +96,28 @@ final class SignOutRescueTests: XCTestCase {
         await expectNil { await rig.store.revokePending }
     }
 
-    /// ⚠️ A COORDINATOR BUILT WITHOUT A REVOKE CLIENT STILL TRACKS THE RESCUE:
-    /// it lands in the outbox, and the launch drain, which has a real client,
-    /// revokes it.
-    func testWithoutACoordinatorRevokeClientTheRescueWaitsInTheOutbox() async {
-        let client = ScriptedRevokeClient(script: [.accepted])
-        let rig = await rescued(revoke: client, coordinatorRevokes: false)
+    /// ⚠️ A SIGN-OUT USES ITS OWN REVOKE CLIENT even when the coordinator has
+    /// none, and `forget()` alone on such a coordinator still tracks the rescue:
+    /// it waits in the outbox for the launch drain, which has a real client.
+    func testWithoutACoordinatorRevokeClientTheRescueIsStillTracked() async {
+        let client = ScriptedRevokeClient(script: [.accepted, .accepted])
+        let signingOut = await rescued(revoke: client, coordinatorRevokes: false)
 
-        await rig.signOut.signOut()
-
-        await expectEqual([String]()) { await client.presented }
-        await expectEqual("refresh-2") { await rig.store.revokePending }
-
-        await rig.signOut.drainPendingRevoke()
+        await signingOut.signOut.signOut()
 
         await expectEqual(["refresh-2"]) { await client.presented }
-        await expectNil { await rig.store.revokePending }
+        await expectNil { await signingOut.store.revokePending }
+
+        let forgetting = await rescued(revoke: client, coordinatorRevokes: false)
+        await forgetting.refresh.forget()
+
+        await expectEqual(["refresh-2"], "forget() alone sends nothing") { await client.presented }
+        await expectEqual("refresh-2") { await forgetting.store.revokePending }
+
+        await forgetting.signOut.drainPendingRevoke()
+
+        await expectEqual(["refresh-2", "refresh-2"]) { await client.presented }
+        await expectNil { await forgetting.store.revokePending }
     }
 
     /// ⛔ `forget()` ON ITS OWN HANDS THE RESCUE OVER TOO, so no caller of it can
@@ -126,6 +132,22 @@ final class SignOutRescueTests: XCTestCase {
         await expectNil { await rig.store.revokePending }
         await expectNil { await rig.store.session }
         await expectNil { await rig.refresh.unpersistedSession }
+    }
+
+    /// ⛔ A RESCUE THE QUIT'S RETRY PERSISTED IS REVOKED FROM THE STORE: the sign-out
+    /// chooses its target inside ``TokenRefreshCoordinator/forget(revokingWith:)``,
+    /// so a rescue that moved to disk before it is still the one revoked.
+    func testARescueLandedOnDiskBeforeTheSignOutIsTheOneRevoked() async {
+        let client = ScriptedRevokeClient(script: [.accepted])
+        let rig = await rescued(revoke: client)
+        await rig.refresh.finishRefreshInFlight()
+        await expectNil { await rig.refresh.unpersistedSession }
+        await expectEqual("refresh-2") { await rig.store.session?.refreshToken }
+
+        await rig.signOut.signOut()
+
+        await expectEqual(["refresh-2"]) { await client.presented }
+        await expectNil { await rig.store.session }
     }
 
     /// ⛔ A LOGIN THAT LANDS WHILE THE RESCUE'S REVOKE IS ON THE WIRE OWNS THE

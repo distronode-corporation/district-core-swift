@@ -55,7 +55,8 @@ public actor TokenRefreshCoordinator {
     /// Internal, not private, only for ``repersistRescuedSession(_:)`` in its own file.
     let store: any TokenStore
     private let refreshClient: any RefreshClient
-    private let outbox: RevokeOutbox
+    /// Internal, not private, only for ``revokeLate(_:generation:)`` in its own file.
+    let outbox: RevokeOutbox
     private let now: @Sendable () -> Int64
 
     /// The access token, in memory ONLY, deliberately never persisted (see
@@ -87,6 +88,8 @@ public actor TokenRefreshCoordinator {
     /// write or the network call touches neither the store nor the cache, and
     /// hands any successor to ``outbox``.
     private var generation = 0
+    /// The generations ``forgetDeletedAccount()`` ended: their late successors are dropped.
+    private(set) var endedByDeletion: Set<Int> = []
 
     /// - Parameter revokeClient: where a successor that lands after ``forget()``
     ///   is revoked. ⚠️ Nil sends nothing and leaves the token in the
@@ -129,7 +132,7 @@ public actor TokenRefreshCoordinator {
         // the task below can sit queued while a replacement login parks its OWN
         // rescued successor in the slot, and a capture made later, inside the
         // task, could pair that login's live token with this caller's stale
-        // generation and hand it to ``discard(_:)`` (CodeRabbit, 2026-11-23).
+        // generation and hand it to ``discard(_:generation:)`` (CodeRabbit, 2026-11-23).
         let rescuedSession = unpersistedSession
         let task = Task<AccessTokenOutcome, Never> { [self] in
             let outcome = await acquire(generation: started, rescuedSession: rescuedSession)
@@ -228,7 +231,7 @@ public actor TokenRefreshCoordinator {
         // TURN THE WAIT ENDS: a replacement login can park its OWN rescued
         // successor while this actor sat parked in the loop, and a rescue read
         // apart from its generation could be paired with a stale one, persist
-        // the token and then hand it to ``discard(_:)``, revoking the live
+        // the token and then hand it to ``discard(_:generation:)``, revoking the live
         // replacement. Read together, whichever session holds the slot now is
         // the one the retry serves, under the generation it belongs to
         // (CodeRabbit re-review, 2026-11-23).
@@ -241,7 +244,7 @@ public actor TokenRefreshCoordinator {
                 if generation != started {
                     // A replacement inside that write ends the rescue, as in
                     // ``acquire(generation:)``: the write can land after the wipe.
-                    outcome = await discard(rescued)
+                    outcome = await discard(rescued, generation: started)
                 } else if persisted {
                     try? await store.clearRefreshPending()
                     // ⛔ A LOGIN DURING THE CLEAR OWNS THE RESCUE SLOT: nil-ing
@@ -310,6 +313,19 @@ public actor TokenRefreshCoordinator {
         try? await store.clear()
     }
 
+    /// Local sign-out for an account the service DELETED: no revoke and no outbox entry, even for
+    /// a rescued successor (the account's sessions went with it), and an earlier sign-out's pending
+    /// revoke stays; a refresh still on the wire drops its successor too. ⚠️ Only for that case.
+    public func forgetDeletedAccount() async {
+        endedByDeletion.insert(generation)
+        generation += 1
+        inFlight = nil
+        cachedAccessToken = nil
+        cachedAccessTokenExpiresAt = 0
+        unpersistedSession = nil
+        try? await store.clear()
+    }
+
     // ── Internals ────────────────────────────────────────────────────────────
 
     private func cachedIfFresh() -> String? {
@@ -330,7 +346,8 @@ public actor TokenRefreshCoordinator {
     /// What an acquisition whose session was replaced answers; WHY that must not
     /// be terminal is on ``RetryReason/sessionReplaced``: a sign-out left no
     /// session, so terminal stands, and a login left one, on disk or as the rescue.
-    private func supersededOutcome() async -> AccessTokenOutcome {
+    /// Internal, not private, only for ``discard(_:generation:)`` in its own file.
+    func supersededOutcome() async -> AccessTokenOutcome {
         if unpersistedSession != nil {
             return .retryLater(.sessionReplaced)
         }
@@ -421,8 +438,8 @@ public actor TokenRefreshCoordinator {
     /// and their order are unchanged.
     private func acquireRescued(_ rescued: PersistedSession, generation started: Int) async -> AccessTokenOutcome {
         let persisted = await repersistRescuedSession(rescued)
-        // ⛔ A REPLACEMENT INSIDE THAT WRITE ENDS THE RESCUE: ``discard(_:)`` undoes it.
-        guard generation == started else { return await discard(rescued) }
+        // ⛔ A REPLACEMENT INSIDE THAT WRITE ENDS THE RESCUE: ``discard(_:generation:)`` undoes it.
+        guard generation == started else { return await discard(rescued, generation: started) }
         // ⛔ A REFUSED WRITE ENDS THE ATTEMPT, NOT THE SESSION: refreshing with
         // the rescue unwritten is the crash window the marker exists to close
         // (CodeRabbit, 2026-11-23).
@@ -466,7 +483,7 @@ public actor TokenRefreshCoordinator {
         // `clear()` could wipe the login that replaced it.
         guard generation == started else {
             if case let .success(tokens) = result {
-                await outbox.revoke(tokens.refreshToken)
+                await revokeLate(tokens.refreshToken, generation: started)
             }
             return await supersededOutcome()
         }
@@ -530,7 +547,7 @@ public actor TokenRefreshCoordinator {
     /// ⛔ AND A SIGN-OUT DURING THE WRITE ENDS THE ADOPTION. ``forget()`` can run while
     /// the store write is suspended; the generation is checked again once it is done,
     /// and an adoption from an ended session caches nothing and is undone
-    /// (``discard(_:)``).
+    /// (``discard(_:generation:)``).
     private func adoptRotated(
         _ tokens: NativeTokens,
         deviceId: String,
@@ -552,8 +569,8 @@ public actor TokenRefreshCoordinator {
         // A STALE FAILURE ASSIGNS NOTHING, or it overwrites a replacement login's
         // rescue here and discards it below, stranding the login; a CURRENT
         // failure parks its own successor, after the fence (CodeRabbit, 2026-11-23).
-        // The discarded successor is reclaimed by ``discard(_:)``.
-        guard generation == started else { return await discard(successor) }
+        // The discarded successor is reclaimed by ``discard(_:generation:)``.
+        guard generation == started else { return await discard(successor, generation: started) }
         if !persisted {
             unpersistedSession = successor
         }
@@ -563,26 +580,10 @@ public actor TokenRefreshCoordinator {
             try? await store.clearRefreshPending()
         }
         // ⛔ THE CLEAR SUSPENDS TOO: a sign-out inside it is answered by
-        // ``discard(_:)``, not by this session's token (CodeRabbit, 2026-11-23).
-        guard generation == started else { return await discard(successor) }
+        // ``discard(_:generation:)``, not by this session's token (CodeRabbit, 2026-11-23).
+        guard generation == started else { return await discard(successor, generation: started) }
         cachedAccessToken = tokens.accessToken
         cachedAccessTokenExpiresAt = tokens.accessTokenExpiresAt
         return .available(tokens.accessToken)
-    }
-
-    /// Undo an adoption whose session was replaced while it was being stored.
-    ///
-    /// ⛔ THE WRITE MAY HAVE LANDED AFTER THE SIGN-OUT'S WIPE, so the store is cleared
-    /// if it still holds this successor, and only then: a login since the sign-out
-    /// may have written its own. The successor is live server-side, so it goes to
-    /// ``outbox`` like any other credential a sign-out leaves behind.
-    private func discard(_ successor: PersistedSession) async -> AccessTokenOutcome {
-        // Nothing to take back from the rescue slot: every generation change
-        // clears the slot in its own prologue before any discarded work resumes,
-        // so the slot never holds this successor here.
-        // ⛔ ONE STEP, NOT A READ AND THEN A CLEAR: a login can write between the two.
-        try? await store.clear(ifHolding: successor.refreshToken)
-        await outbox.revoke(successor.refreshToken)
-        return await supersededOutcome()
     }
 }

@@ -6,6 +6,13 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [9.1.0] - 2026-12-14
+
+A sign-out that revokes the right credential after a refused store write, a new voice option
+in the contract fixtures and swift-crypto 5.2.0. `TokenRefreshCoordinator.forget` gains an
+optional `revokingWith:` parameter; its default keeps every `forget()` call compiling as
+before. Nothing public is removed.
+
 ### Added
 
 - `TokenRefreshCoordinator.forget(revokingWith:)` takes an optional `RevokeClient`. With one,
@@ -23,6 +30,16 @@ All notable changes to this package are recorded here. The format is based on
 - A login over a session that holds such a successor revokes it.
   `TokenRefreshCoordinator.adopt(_:deviceId:)` hands it to the revoke outbox, recorded before
   the login's own write, instead of dropping it.
+
+### Changed
+
+- `contracts/mobile/district-persona-options.json`, `-fr.json` and
+  `district-voice-studio.json` in line with the service, byte for byte: one more ElevenLabs
+  voice option, Claudia (Canadian French), in the existing voice lists. Additions only: no
+  field added, removed, renamed or retyped, verified by key-path comparison against 9.0.1
+  (#126).
+- swift-crypto is pinned `exact: "5.2.0"`, up from 5.1.2. An app that pins this package
+  resolves swift-crypto 5.2.0 with it (#120).
 
 ## [9.0.1] - 2026-11-29
 
@@ -1212,7 +1229,8 @@ on 1.0.0.
   100% line coverage, gitleaks, zizmor and a public-hygiene check, plus a macOS job
   that builds for iOS and macOS.
 
-[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.0.1...HEAD
+[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.1.0...HEAD
+[9.1.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.1.0
 [9.0.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.0.1
 [9.0.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.0.0
 [8.6.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/8.6.0

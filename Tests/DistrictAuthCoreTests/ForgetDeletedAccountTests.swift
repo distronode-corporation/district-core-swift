@@ -85,6 +85,10 @@ final class ForgetDeletedAccountTests: XCTestCase {
         await expectEqual("refresh-0") { await late.store.revokePending }
         await expectNil { await late.store.session }
         XCTAssertNotEqual(late.outcome, .available("access-2"))
+        XCTAssertFalse(
+            late.operations.contains { Self.outboxOperations.contains($0) },
+            "the outbox was touched: \(late.operations)"
+        )
     }
 
     /// ⚠️ THE CONTRAST: an ordinary sign-out still revokes the same late successor.
@@ -98,6 +102,8 @@ final class ForgetDeletedAccountTests: XCTestCase {
         let store: SpyTokenStore
         let revoke: ScriptedRevokeClient
         let outcome: AccessTokenOutcome
+        /// The store operations from the moment the session was ended.
+        let operations: [SpyTokenStore.Operation]
     }
 
     /// A refresh held on the wire while `end` ends the session, with an earlier sign-out's
@@ -114,10 +120,13 @@ final class ForgetDeletedAccountTests: XCTestCase {
         )
         let refresh = Task { await coordinator.accessToken() }
         await waitUntil { await client.callCount == 1 }
+        let before = await store.operations.count
 
         await end(coordinator)
         await client.open()
 
-        return await Late(store: store, revoke: revoke, outcome: refresh.value)
+        let outcome = await refresh.value
+        let all = await store.operations
+        return Late(store: store, revoke: revoke, outcome: outcome, operations: Array(all.dropFirst(before)))
     }
 }

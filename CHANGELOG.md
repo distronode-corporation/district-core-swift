@@ -16,7 +16,8 @@ or replaces a pending revoke. Nothing public is removed or changed.
 - `TokenRefreshCoordinator.forgetDeletedAccount()`: the local half of a sign-out for an account
   the service has deleted. It clears the session, the pending refresh and the rescue slot with
   no revoke and no outbox entry, even for a rescued successor, and leaves an earlier sign-out's
-  pending revoke in place. Every other sign-out keeps using `forget(revokingWith:)`.
+  pending revoke in place. A refresh still on the wire when it runs drops its successor the same
+  way. Every other sign-out keeps using `forget(revokingWith:)`.
 
 ### Fixed
 

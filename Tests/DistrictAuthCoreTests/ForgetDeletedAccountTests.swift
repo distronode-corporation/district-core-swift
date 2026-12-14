@@ -75,4 +75,49 @@ final class ForgetDeletedAccountTests: XCTestCase {
         await expectNil { await store.session }
         await expectEqual(AccessTokenOutcome.reauthRequired(.noSession)) { await refresh.accessToken() }
     }
+
+    /// ⛔ A REFRESH ALREADY ON THE WIRE DROPS ITS SUCCESSOR TOO: the late success is neither
+    /// revoked nor recorded, so the earlier pending revoke survives it.
+    func testALateRefreshSuccessIsDroppedWithoutARevoke() async {
+        let late = await lateSuccess { await $0.forgetDeletedAccount() }
+
+        await expectEqual([]) { await late.revoke.presented }
+        await expectEqual("refresh-0") { await late.store.revokePending }
+        await expectNil { await late.store.session }
+        XCTAssertNotEqual(late.outcome, .available("access-2"))
+    }
+
+    /// ⚠️ THE CONTRAST: an ordinary sign-out still revokes the same late successor.
+    func testAnOrdinarySignOutStillRevokesALateSuccessor() async {
+        let late = await lateSuccess { await $0.forget() }
+
+        await expectTrue { await late.revoke.presented.contains("refresh-2") }
+    }
+
+    struct Late {
+        let store: SpyTokenStore
+        let revoke: ScriptedRevokeClient
+        let outcome: AccessTokenOutcome
+    }
+
+    /// A refresh held on the wire while `end` ends the session, with an earlier sign-out's
+    /// revoke pending, then answered with a successor.
+    func lateSuccess(_ end: (TokenRefreshCoordinator) async -> Void) async -> Late {
+        let store = SpyTokenStore(session: AuthFixtures.session(), revokePending: "refresh-0")
+        let client = ScriptedRefreshClient(script: [.success(AuthFixtures.tokens(index: 2))], open: false)
+        let revoke = ScriptedRevokeClient(fallback: .deferred(.serverUnavailable))
+        let coordinator = TokenRefreshCoordinator(
+            store: store,
+            refreshClient: client,
+            revokeClient: revoke,
+            now: { AuthFixtures.now }
+        )
+        let refresh = Task { await coordinator.accessToken() }
+        await waitUntil { await client.callCount == 1 }
+
+        await end(coordinator)
+        await client.open()
+
+        return await Late(store: store, revoke: revoke, outcome: refresh.value)
+    }
 }

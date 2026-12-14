@@ -6,7 +6,7 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
-## [9.1.1] - 2026-12-14
+## [9.2.0] - 2026-12-14
 
 A local-only sign-out for a deleted account, so its cleanup no longer revokes a rescued session
 or replaces a pending revoke. Nothing public is removed or changed.
@@ -1248,8 +1248,8 @@ on 1.0.0.
   100% line coverage, gitleaks, zizmor and a public-hygiene check, plus a macOS job
   that builds for iOS and macOS.
 
-[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.1.1...HEAD
-[9.1.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.1.1
+[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.2.0...HEAD
+[9.2.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.2.0
 [9.1.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.1.0
 [9.0.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.0.1
 [9.0.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.0.0

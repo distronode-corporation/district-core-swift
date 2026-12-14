@@ -310,6 +310,18 @@ public actor TokenRefreshCoordinator {
         try? await store.clear()
     }
 
+    /// Local sign-out for an account the service DELETED: no revoke and no outbox entry, even for
+    /// a rescued successor (the account's sessions went with it), and an earlier sign-out's pending
+    /// revoke stays. ⚠️ Only for that case; any other sign-out uses ``forget(revokingWith:)``.
+    public func forgetDeletedAccount() async {
+        generation += 1
+        inFlight = nil
+        cachedAccessToken = nil
+        cachedAccessTokenExpiresAt = 0
+        unpersistedSession = nil
+        try? await store.clear()
+    }
+
     // ── Internals ────────────────────────────────────────────────────────────
 
     private func cachedIfFresh() -> String? {

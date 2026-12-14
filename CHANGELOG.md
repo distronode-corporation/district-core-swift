@@ -6,6 +6,24 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [9.1.1] - 2026-12-14
+
+A local-only sign-out for a deleted account, so its cleanup no longer revokes a rescued session
+or replaces a pending revoke. Nothing public is removed or changed.
+
+### Added
+
+- `TokenRefreshCoordinator.forgetDeletedAccount()`: the local half of a sign-out for an account
+  the service has deleted. It clears the session, the pending refresh and the rescue slot with
+  no revoke and no outbox entry, even for a rescued successor, and leaves an earlier sign-out's
+  pending revoke in place. Every other sign-out keeps using `forget(revokingWith:)`.
+
+### Fixed
+
+- Since 9.1.0, an app that cleared a deleted account with `forget()` could send a revoke for a
+  rescued successor and, when that revoke was deferred, replace an earlier sign-out's pending
+  revoke in the one-slot outbox. Such an app should call `forgetDeletedAccount()` instead.
+
 ## [9.1.0] - 2026-12-14
 
 A sign-out that revokes the right credential after a refused store write, a new voice option
@@ -1229,7 +1247,8 @@ on 1.0.0.
   100% line coverage, gitleaks, zizmor and a public-hygiene check, plus a macOS job
   that builds for iOS and macOS.
 
-[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.1.0...HEAD
+[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.1.1...HEAD
+[9.1.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.1.1
 [9.1.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.1.0
 [9.0.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.0.1
 [9.0.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.0.0

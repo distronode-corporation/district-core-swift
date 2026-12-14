@@ -8,9 +8,10 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [9.1.0] - 2026-12-14
 
-A sign-out that revokes the right credential after a refused store write, one new optional
-argument on `TokenRefreshCoordinator.forget`, a new voice option in the contract fixtures and
-swift-crypto 5.2.0. No public API signature removed or changed.
+A sign-out that revokes the right credential after a refused store write, a new voice option
+in the contract fixtures and swift-crypto 5.2.0. `TokenRefreshCoordinator.forget` gains an
+optional `revokingWith:` parameter; its default keeps every `forget()` call compiling as
+before. Nothing public is removed.
 
 ### Added
 

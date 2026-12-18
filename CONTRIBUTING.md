@@ -103,7 +103,7 @@ host names and no GitLab URL but this repository's own mirror, anywhere outside
 `Package.swift` pins each dependency to an exact version and `Package.resolved` is
 committed; CI fails when `Package.resolved` holds anything but the package's own
 dependencies. Dependabot proposes Swift package and GitHub Actions updates weekly, once a
-release is 7 days old (a security update comes as soon as its advisory lands). `ci.yml`
+release is 7 days old (a security update skips that wait once a fixed version exists). `ci.yml`
 submits the pins to GitHub's dependency graph and runs GitHub's dependency review on pull
 requests. A pull request from a fork cannot submit that snapshot, so its review covers
 only what GitHub finds by itself, not the Swift pins. Choosing, pinning and tracking a
@@ -170,9 +170,10 @@ check fails a pull request with a commit that lacks one; to fix your own commits
 `user.name` and `user.email` to yours and run
 `git commit --amend --no-edit --allow-empty -s --reset-author` for the last commit, or, when
 every commit on the branch is yours and none is a merge,
-`git rebase --exec 'git commit --amend --no-edit --allow-empty -s --reset-author' origin/main`
-for several (it resets the author of every commit it replays, and drops merge commits with any
-change made inside one), then `git push --force-with-lease`. Dependabot's commits in its own
+`git rebase --exec 'git commit --amend --no-edit --allow-empty -s --reset-author' <base>`
+for several, where `<base>` is the base commit the failed check prints (it resets the author
+of every commit it replays, and drops merge commits with any change made inside one), then
+`git push --force-with-lease`. Dependabot's commits in its own
 pull requests are exempt, and so is a merge commit that only joins its parents, as GitHub's
 "Update branch" makes. The organization's
 [CONTRIBUTING.md](https://github.com/distronode-corporation/.github/blob/main/CONTRIBUTING.md#sign-off-developer-certificate-of-origin)

@@ -98,9 +98,10 @@ defined. The apps add their own (their windows, push, widgets, the OS call regis
   `https://www.distronode.com` (`ApiClient.productionBaseURL`) unless the app passes another
   base URL. Every endpoint is a case of `EndpointID` with its path in `DistrictPaths`, apart
   from the five unauthenticated native sign-in routes in `NativeAuthClient` (the code
-  exchange, Sign in with Apple, refresh and revocation), which never carry a bearer. The
-  bodies are the `DistrictModel` types, held to the service's recorded responses by the
-  contract gate (README.md).
+  exchange, Sign in with Apple and its MFA step, refresh and revocation), which never carry
+  a bearer. The bodies are the `DistrictModel` types, apart from those sign-in routes, whose
+  requests are built in `DistrictNetwork` itself; all are held to the service's recorded
+  responses by the contract gate (README.md).
 - **URL scheme `districtai://`**: `districtai://auth` returns a browser sign-in (OAuth 2.0
   with PKCE) to the app, and `districtai://handoff?state=...&nonce=...` a scheduling
   hand-off, each checked against the state the app has in flight. `AppLinkResolver` maps a

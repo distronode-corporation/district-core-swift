@@ -83,6 +83,37 @@ Every piece of display text comes from the TOML catalogs in `l10n/`, generated i
 tables, held byte for byte to the website's outputs in `contracts/i18n/`, rather than by a
 platform formatter, so a customer reads the same text on every OS version.
 
+## External interfaces
+
+Everything the package exchanges with anything outside the app's process, and where each is
+defined. The apps add their own (their windows, push, widgets, the OS call registry) on top.
+
+- **The Swift API.** The public declarations of the seven library products, used by the iOS
+  and macOS apps by version tag (README.md, "Using it"). A breaking change takes a new major
+  version; CHANGELOG.md says what counts. The protocols an app implements, `TokenStore`
+  (the Keychain), `HTTPTransport` (`URLSession`), `TelemetrySocketTransport`
+  (`URLSessionWebSocketTask`) and `CallEngine` (the media SDK), are how the package reaches
+  the operating system; the package itself opens no socket and writes no file.
+- **The District AI HTTP API** (`DistrictNetwork`): JSON over HTTPS to the service, at
+  `https://www.distronode.com` (`ApiClient.productionBaseURL`) unless the app passes another
+  base URL. Every endpoint is a case of `EndpointID` with its path in `DistrictPaths`, apart
+  from the five unauthenticated native sign-in routes in `NativeAuthClient` (the code
+  exchange, Sign in with Apple, refresh and revocation), which never carry a bearer. The
+  bodies are the `DistrictModel` types, held to the service's recorded responses by the
+  contract gate (README.md).
+- **URL scheme `districtai://`**: `districtai://auth` returns a browser sign-in (OAuth 2.0
+  with PKCE) to the app, and `districtai://handoff?state=...&nonce=...` a scheduling
+  hand-off, each checked against the state the app has in flight. `AppLinkResolver` maps a
+  link to the web dashboard onto the app's own screen, or hands it to the browser.
+- **Push tokens**: the APNs alert token and the PushKit VoIP token (`PushTokenRepository`),
+  and ActivityKit's Live Activity tokens (`CallsRepository`), registered with the service so
+  it can send notifications, ring the device and update a call's Live Activity. The pushes
+  themselves arrive through the app.
+- **Live telemetry** (`DistrictLive`): the WebSocket protocol behind
+  `POST /api/district/telemetry/token`, with the `distronode.telemetry.v1` subprotocol and
+  the credential offered as a second subprotocol, never in the URL. The protocol, close codes
+  and transcript ops are documented in `TelemetryProtocol.swift`.
+
 ## What the package is tested against
 
 `contracts/` holds responses recorded by the District AI service's own test suite.

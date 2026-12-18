@@ -98,6 +98,16 @@ host names and no GitLab URL but this repository's own mirror, anywhere outside
 `contracts/`. A string that must hold a dash at run time spells it as an escape
 (`"\u{2014}"`).
 
+## Dependencies
+
+`Package.swift` pins each dependency to an exact version and `Package.resolved` is
+committed; CI fails when `Package.resolved` holds anything but the package's own
+dependencies. Dependabot proposes Swift package and GitHub Actions updates weekly, once a
+release is 7 days old. `ci.yml` submits the pins to GitHub's dependency graph and runs
+GitHub's dependency review on pull requests. Choosing, pinning and tracking a dependency
+follows the organization's
+[dependency policy](https://github.com/distronode-corporation/.github/blob/main/GOVERNANCE.md#dependencies).
+
 ## Pull requests
 
 Pull requests run [`.github/workflows/ci.yml`](.github/workflows/ci.yml), and all of it
@@ -144,6 +154,15 @@ see [SECURITY.md](SECURITY.md).
 
 ## Licence of contributions
 
-By contributing you agree that your contribution is licensed under the Apache License
-2.0, as section 5 of [the licence](LICENSE) provides. There is no CLA and no sign-off
-requirement.
+By contributing you agree that your contribution is licensed under the Apache License 2.0,
+as section 5 of [the licence](LICENSE) provides. There is no CLA.
+
+Every commit carries a [Developer Certificate of Origin](https://developercertificate.org/)
+sign-off: a `Signed-off-by:` line naming the commit's author, which `git commit -s` adds.
+It certifies that you wrote the change, or otherwise have the right to submit it under the
+project's licence. The `dco` check fails a pull request with a commit that lacks one; add
+it with `git commit --amend --no-edit -s` for the last commit, or
+`git rebase --signoff origin/main` for several, then `git push --force-with-lease`.
+Dependabot's commits in its own pull requests are exempt. The organization's
+[CONTRIBUTING.md](https://github.com/distronode-corporation/.github/blob/main/CONTRIBUTING.md#sign-off-developer-certificate-of-origin)
+has the details.

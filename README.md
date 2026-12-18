@@ -7,6 +7,7 @@
 # District Core for Swift
 
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15872/badge)](https://www.bestpractices.dev/projects/15872)
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/15872/baseline)](https://www.bestpractices.dev/projects/15872)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/distronode-corporation/district-core-swift/badge)](https://scorecard.dev/viewer/?uri=github.com/distronode-corporation/district-core-swift)
 [![Latest release](https://img.shields.io/github/v/release/distronode-corporation/district-core-swift?label=release)](https://github.com/distronode-corporation/district-core-swift/releases/latest)
 [![License: Apache-2.0](https://img.shields.io/github/license/distronode-corporation/district-core-swift)](LICENSE)

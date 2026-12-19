@@ -1,11 +1,11 @@
 {
-  "signed_off_by": "Sean Dean, by approving this file's pull request. The 1 French string new since 9.0.0 (assurance_config_stale) was reviewed by an AI agent and is proposed as written.",
-  "release": "9.0.1",
-  "commit": "a0fb24342c984a2896784f90f83058eaa8642b12",
+  "signed_off_by": "Sean Dean, by approving this file's pull request. The 5 French strings new since 9.2.0 (mail_not_available, mail_not_configured, mail_no_mailbox, mail_mailbox_not_ready, mail_attachment_too_large) are the website's French, copied unchanged, and are proposed as written.",
+  "release": "9.2.1",
+  "commit": "fb790735776f1206c0ae5a6cdeeeb3ff4667c40d",
   "catalogs": [
     {
       "path": "l10n/api_errors.toml",
-      "sha256": "fcfd70b1ef25c2193a9af9ad9cf0dfbffbe7c349096f98f9e6f80eaf92d884f7"
+      "sha256": "84a258ac10ee4e540ee206a0d2490e98369b3334523762ee0f839bb56857a3ba"
     },
     {
       "path": "l10n/core.toml",

@@ -272,6 +272,11 @@ enum ApiErrorTable {
         case "knowledge_file_no_text": return ApiErrorCopy.knowledgeFileNoText
         case "knowledge_file_unreadable": return ApiErrorCopy.knowledgeFileUnreadable
         case "knowledge_facts_limit": return ApiErrorCopy.knowledgeFactsLimit
+        case "mail_not_available": return ApiErrorCopy.mailNotAvailable
+        case "mail_not_configured": return ApiErrorCopy.mailNotConfigured
+        case "mail_no_mailbox": return ApiErrorCopy.mailNoMailbox
+        case "mail_mailbox_not_ready": return ApiErrorCopy.mailMailboxNotReady
+        case "mail_attachment_too_large": return ApiErrorCopy.mailAttachmentTooLarge
         default: return nil
         }
     }

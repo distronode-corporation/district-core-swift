@@ -6,6 +6,15 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- `ApiPath.build(_:)` now returns nil for a segment that is exactly `.` or `..`, as it already
+  did for an empty segment, so a request whose id is a dot segment is not sent (`ApiClient`
+  answers a transport failure). Such a segment was previously kept literally, and a URL
+  normaliser between the client and the route could remove it and address a different route.
+  Dots inside a longer segment, and percent-encoded dots, are unchanged. The transport failure
+  text now reads "The request path could not be built (an id was empty or a dot segment)."
+
 ## [9.2.0] - 2026-12-14
 
 A local-only sign-out for a deleted account, so its cleanup no longer revokes a rescued session

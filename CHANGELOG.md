@@ -6,6 +6,13 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- `contracts/i18n/api-errors.json` synced with the website: five new hosted mail codes,
+  `mail_not_available`, `mail_not_configured`, `mail_no_mailbox`, `mail_mailbox_not_ready`
+  and `mail_attachment_too_large` (English and French), with their generated catalog
+  entries, accessors and table rows.
+
 ## [9.2.0] - 2026-12-14
 
 A local-only sign-out for a deleted account, so its cleanup no longer revokes a rescued session

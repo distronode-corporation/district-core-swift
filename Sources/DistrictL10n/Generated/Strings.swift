@@ -344,6 +344,21 @@ package enum ApiErrorCopy {
     /// `api_error.live_changed`
     package static var liveChanged: String { L10nRuntime.locale == .frCA ? "Quelqu'un a modifié ces réglages depuis la rédaction du brouillon. Mettez le brouillon à jour avec les réglages en vigueur, relisez-le, puis publiez-le." : "Someone changed these settings since they were drafted. Rebase the draft on the live settings, review it, then publish." }
 
+    /// `api_error.mail_attachment_too_large`
+    package static var mailAttachmentTooLarge: String { L10nRuntime.locale == .frCA ? "Cette pièce jointe est trop volumineuse pour être téléchargée ici. Ouvrez-la plutôt dans votre application de courriel." : "That attachment is too large to download here. Open it in your mail app instead." }
+
+    /// `api_error.mail_mailbox_not_ready`
+    package static var mailMailboxNotReady: String { L10nRuntime.locale == .frCA ? "Cette boîte aux lettres est encore en cours de configuration. Réessayez dans quelques minutes." : "This mailbox is still being set up. Try again in a few minutes." }
+
+    /// `api_error.mail_no_mailbox`
+    package static var mailNoMailbox: String { L10nRuntime.locale == .frCA ? "Vous n'avez pas de boîte aux lettres hébergée dans cet espace de travail." : "You do not have a hosted mailbox in this workspace." }
+
+    /// `api_error.mail_not_available`
+    package static var mailNotAvailable: String { L10nRuntime.locale == .frCA ? "Le courriel hébergé n'est pas encore offert dans la région de cet espace de travail." : "Hosted email is not available in this workspace's region yet." }
+
+    /// `api_error.mail_not_configured`
+    package static var mailNotConfigured: String { L10nRuntime.locale == .frCA ? "La lecture des courriels n'est pas encore configurée sur ce serveur. Réessayez plus tard." : "Reading email is not set up on this server yet. Try again later." }
+
     /// `api_error.mailbox_not_found`
     package static var mailboxNotFound: String { L10nRuntime.locale == .frCA ? "Aucune boîte de réception n'est connectée à cet espace de travail." : "No mailbox is connected to this workspace." }
 

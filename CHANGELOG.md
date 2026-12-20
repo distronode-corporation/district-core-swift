@@ -6,6 +6,13 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- `contracts/i18n/api-errors.json` synced with the website: five new hosted mail codes,
+  `mail_not_available`, `mail_not_configured`, `mail_no_mailbox`, `mail_mailbox_not_ready`
+  and `mail_attachment_too_large` (English and French), with their generated catalog
+  entries, accessors and table rows.
+
 ### Fixed
 
 - `ApiPath.build(_:)` now returns nil for a segment that is exactly `.` or `..`, as it already

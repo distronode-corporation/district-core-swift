@@ -6,6 +6,11 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [9.2.1] - 2026-12-20
+
+Six new server error messages, five for hosted mail and one for a sending domain already
+set up for hosted mail, in English and French. No public API changes.
+
 ### Changed
 
 - `contracts/i18n/api-errors.json` synced with the website: six new codes, five for hosted
@@ -1257,7 +1262,8 @@ on 1.0.0.
   100% line coverage, gitleaks, zizmor and a public-hygiene check, plus a macOS job
   that builds for iOS and macOS.
 
-[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.2.0...HEAD
+[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.2.1...HEAD
+[9.2.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.2.1
 [9.2.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.2.0
 [9.1.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.1.0
 [9.0.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.0.1

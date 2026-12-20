@@ -605,6 +605,9 @@ package enum ApiErrorCopy {
     /// `api_error.security_check_required`
     package static var securityCheckRequired: String { L10nRuntime.locale == .frCA ? "Complétez la vérification de sécurité, puis réessayez." : "Complete the security check and try again." }
 
+    /// `api_error.sending_domain_is_hosted_mail`
+    package static var sendingDomainIsHostedMail: String { L10nRuntime.locale == .frCA ? "Ce domaine est configuré pour le courriel hébergé de District. Il ne peut donc pas aussi être connecté comme domaine d'envoi personnalisé." : "This domain is set up for District hosted mail, so it cannot also be connected as a custom sending domain." }
+
     /// `api_error.sending_domain_missing`
     package static var sendingDomainMissing: String { L10nRuntime.locale == .frCA ? "Aucun domaine d'envoi n'est connecté à cet espace de travail." : "No sending domain is connected to this workspace." }
 

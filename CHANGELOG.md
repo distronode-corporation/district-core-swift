@@ -8,10 +8,12 @@ All notable changes to this package are recorded here. The format is based on
 
 ### Changed
 
-- `contracts/i18n/api-errors.json` synced with the website: five new hosted mail codes,
-  `mail_not_available`, `mail_not_configured`, `mail_no_mailbox`, `mail_mailbox_not_ready`
-  and `mail_attachment_too_large` (English and French), with their generated catalog
-  entries, accessors and table rows.
+- `contracts/i18n/api-errors.json` synced with the website: six new codes, five for hosted
+  mail (`mail_not_available`, `mail_not_configured`, `mail_no_mailbox`,
+  `mail_mailbox_not_ready` and `mail_attachment_too_large`) and
+  `sending_domain_is_hosted_mail`, the refusal to connect a domain set up for hosted mail as
+  a custom sending domain (English and French), with their generated catalog entries,
+  accessors and table rows.
 
 ## [9.2.0] - 2026-12-14
 

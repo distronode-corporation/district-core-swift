@@ -188,7 +188,7 @@ enum DistrictPaths {
     /// FOR THE SAME REASON. `calls/{id}/hangup` invites interpolation, and a
     /// `callId` carrying a `/` interpolated into a template would address a
     /// different route entirely; ``ApiPath/build(_:)`` percent-encodes each
-    /// segment, so a segment list cannot traverse.
+    /// segment and refuses a `.` or `..` one, so a segment list cannot traverse.
     static func callHangUp(_ callId: String) -> [String] {
         calls + [callId, "hangup"]
     }

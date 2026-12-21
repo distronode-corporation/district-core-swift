@@ -9,7 +9,8 @@ All notable changes to this package are recorded here. The format is based on
 ## [9.2.1] - 2026-12-20
 
 Six new server error messages, five for hosted mail and one for a sending domain already
-set up for hosted mail, in English and French. No public API changes.
+set up for hosted mail, in English and French, and a path id that is exactly `.` or `..` is
+refused before any request is sent. No public API changes.
 
 ### Changed
 
@@ -19,6 +20,13 @@ set up for hosted mail, in English and French. No public API changes.
   `sending_domain_is_hosted_mail`, the refusal to connect a domain set up for hosted mail as
   a custom sending domain (English and French), with their generated catalog entries,
   accessors and table rows.
+
+### Fixed
+
+- `ApiPath.build(_:)` now refuses a segment that is exactly `.` or `..`, as it already refused
+  an empty one, so such a request is not sent. Dots inside a longer segment, and
+  percent-encoded dots, are unchanged. The transport failure text now reads "The request path
+  could not be built (an id was empty or a dot segment)."
 
 ## [9.2.0] - 2026-12-14
 

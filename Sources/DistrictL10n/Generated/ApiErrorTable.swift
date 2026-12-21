@@ -166,6 +166,7 @@ enum ApiErrorTable {
         case "no_sending_number": return ApiErrorCopy.noSendingNumber
         case "sending_domain_missing": return ApiErrorCopy.sendingDomainMissing
         case "sending_domain_provider_changed": return ApiErrorCopy.sendingDomainProviderChanged
+        case "sending_domain_is_hosted_mail": return ApiErrorCopy.sendingDomainIsHostedMail
         case "whatsapp_unsupported": return ApiErrorCopy.whatsappUnsupported
         case "whatsapp_window_closed": return ApiErrorCopy.whatsappWindowClosed
         case "whatsapp_template_invalid": return ApiErrorCopy.whatsappTemplateInvalid

@@ -150,6 +150,14 @@ between releases. A release whose catalogs changed (French, or English the Frenc
 follows) needs the manager's review of the French and a new `signoff.json` before it is
 tagged.
 
+### Fixes for reported vulnerabilities
+
+A fix for a vulnerability reported through [SECURITY.md](SECURITY.md) and rated low or medium
+lands as a normal public pull request shortly before the release that ships it, with a neutral
+title and no advisory id, and goes through the usual checks, review and merge queue. The
+advisory is published with that release. For a high or critical one, the maintainer decides
+how the fix lands at the time.
+
 ## Reporting bugs and asking questions
 
 Use the bug report form for a bug. For anything security-relevant, do not open an issue;

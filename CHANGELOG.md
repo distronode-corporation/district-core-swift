@@ -6,21 +6,27 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [9.2.1] - 2026-12-20
+
+Six new server error messages, five for hosted mail and one for a sending domain already
+set up for hosted mail, in English and French, and a path id that is exactly `.` or `..` is
+refused before any request is sent. No public API changes.
+
 ### Changed
 
-- `contracts/i18n/api-errors.json` synced with the website: five new hosted mail codes,
-  `mail_not_available`, `mail_not_configured`, `mail_no_mailbox`, `mail_mailbox_not_ready`
-  and `mail_attachment_too_large` (English and French), with their generated catalog
-  entries, accessors and table rows.
+- `contracts/i18n/api-errors.json` synced with the website: six new codes, five for hosted
+  mail (`mail_not_available`, `mail_not_configured`, `mail_no_mailbox`,
+  `mail_mailbox_not_ready` and `mail_attachment_too_large`) and
+  `sending_domain_is_hosted_mail`, the refusal to connect a domain set up for hosted mail as
+  a custom sending domain (English and French), with their generated catalog entries,
+  accessors and table rows.
 
 ### Fixed
 
-- `ApiPath.build(_:)` now returns nil for a segment that is exactly `.` or `..`, as it already
-  did for an empty segment, so a request whose id is a dot segment is not sent (`ApiClient`
-  answers a transport failure). Such a segment was previously kept literally, and a URL
-  normaliser between the client and the route could remove it and address a different route.
-  Dots inside a longer segment, and percent-encoded dots, are unchanged. The transport failure
-  text now reads "The request path could not be built (an id was empty or a dot segment)."
+- `ApiPath.build(_:)` now refuses a segment that is exactly `.` or `..`, as it already refused
+  an empty one, so such a request is not sent. Dots inside a longer segment, and
+  percent-encoded dots, are unchanged. The transport failure text now reads "The request path
+  could not be built (an id was empty or a dot segment)."
 
 ## [9.2.0] - 2026-12-14
 
@@ -1264,7 +1270,8 @@ on 1.0.0.
   100% line coverage, gitleaks, zizmor and a public-hygiene check, plus a macOS job
   that builds for iOS and macOS.
 
-[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.2.0...HEAD
+[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.2.1...HEAD
+[9.2.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.2.1
 [9.2.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.2.0
 [9.1.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.1.0
 [9.0.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.0.1

@@ -40,8 +40,26 @@ final class ApiClientTests: XCTestCase {
 
         XCTAssertEqual(
             result.failureOnly,
-            .transport("The request path could not be built (an id was empty).")
+            .transport("The request path could not be built (an id was empty or a dot segment).")
         )
+        XCTAssertTrue(transport.recorded.isEmpty)
+    }
+
+    /// ⛔ A DOT-SEGMENT ID WOULD BE REMOVED BY A URL NORMALISER ON THE WAY AND
+    /// ADDRESS A DIFFERENT ROUTE (`calls/../hangup` is `/hangup`), so nothing is sent.
+    func testADotSegmentIdFailsBeforeAnythingIsSent() async {
+        let transport = TestTransport(json: "{}")
+        let client = ApiClient.test(transport)
+
+        for callId in [".", ".."] {
+            let result = await client.send(DistrictEndpoints.hangUpCall(callId: callId, workspaceId: "ws_1"))
+
+            XCTAssertEqual(
+                result.failureOnly,
+                .transport("The request path could not be built (an id was empty or a dot segment)."),
+                callId
+            )
+        }
         XCTAssertTrue(transport.recorded.isEmpty)
     }
 

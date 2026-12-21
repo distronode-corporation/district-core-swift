@@ -175,9 +175,10 @@ public struct ApiClient: Sendable {
         followRedirects: Bool
     ) async -> Result<HTTPResponse, ApiError> {
         guard let url = ApiURL.build(base: baseURL, segments: descriptor.segments, query: descriptor.query) else {
-            // ⛔ An empty path segment would collapse to `//` and address a
+            // ⛔ An empty path segment would collapse to `//`, and a `.` or `..`
+            // one would be removed by a URL normaliser; either addresses a
             // DIFFERENT route, so nothing is sent. See ``ApiPath``.
-            return .failure(.transport("The request path could not be built (an id was empty)."))
+            return .failure(.transport("The request path could not be built (an id was empty or a dot segment)."))
         }
 
         let contentType: String?

@@ -15,8 +15,9 @@ import Foundation
 /// silently address ` 1555…` and answer an empty thread, which reads as "no
 /// messages" rather than as an encoding bug.
 enum ApiURL {
-    /// - Returns: nil when the path could not be built, an empty segment, which
-    ///   would collapse to `//` and address a different route. ``ApiClient``
+    /// - Returns: nil when the path could not be built: an empty segment, which
+    ///   would collapse to `//`, or a `.` or `..` segment, which a URL normaliser
+    ///   would remove; either addresses a different route. ``ApiClient``
     ///   turns that into a transport failure rather than sending anything.
     static func build(base: URL, segments: [String], query: [ApiQueryItem]) -> URL? {
         guard let path = ApiPath.build(segments) else { return nil }

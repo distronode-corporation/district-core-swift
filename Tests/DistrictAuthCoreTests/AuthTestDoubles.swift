@@ -146,8 +146,10 @@ actor SpyTokenStore: TokenStore {
     private(set) var operations: [Operation] = []
 
     private var failRead = false
+    private var failRevokeRead = false
     private var failMarkerWrite = false
     private var failRevokeMarkerWrite = false
+    private var failClear = false
     /// Number of remaining `write` calls that should throw. `Int.max` for
     /// "always".
     private var failingWrites = 0
@@ -164,12 +166,22 @@ actor SpyTokenStore: TokenStore {
         failRead = shouldFail
     }
 
+    /// The outbox alone is unreadable; the session beside it still reads.
+    func failRevokeReads(_ shouldFail: Bool) {
+        failRevokeRead = shouldFail
+    }
+
     func failMarkerWrites(_ shouldFail: Bool) {
         failMarkerWrite = shouldFail
     }
 
     func failNextWrites(_ count: Int) {
         failingWrites = count
+    }
+
+    /// Both wipes are refused, and the session stays.
+    func failClears(_ shouldFail: Bool) {
+        failClear = shouldFail
     }
 
     func failRevokeMarkerWrites(_ shouldFail: Bool) {
@@ -204,6 +216,9 @@ actor SpyTokenStore: TokenStore {
     func clear() async throws {
         clears += 1
         operations.append(.clear)
+        if failClear {
+            throw InjectedFailure()
+        }
         session = nil
         pending = nil
     }
@@ -214,6 +229,9 @@ actor SpyTokenStore: TokenStore {
     /// store's shape, not a read-then-clear convenience.
     func clear(ifHolding refreshToken: String) async throws {
         operations.append(.clearIfHolding)
+        if failClear {
+            throw InjectedFailure()
+        }
         guard session?.refreshToken == refreshToken else { return }
         session = nil
         pending = nil
@@ -243,7 +261,7 @@ actor SpyTokenStore: TokenStore {
 
     func pendingRevokeToken() async throws -> String? {
         operations.append(.readRevoke)
-        if failRead {
+        if failRead || failRevokeRead {
             throw InjectedFailure()
         }
         return revokePending

@@ -74,7 +74,12 @@ public actor TokenRefreshCoordinator {
 
     /// The one refresh allowed to be outstanding. Concurrent callers await its
     /// value instead of starting their own.
-    private var inFlight: Task<AccessTokenOutcome, Never>?
+    ///
+    /// Readable outside this file only for ``supersededOutcome()`` in its own file.
+    private(set) var inFlight: Task<AccessTokenOutcome, Never>?
+
+    /// What a login's write waits for, so that no sign-out reads the login's session as its own.
+    private var outgoingReads = OutgoingReads()
 
     /// Which session a refresh was started for. ``forget()`` and
     /// ``adopt(_:deviceId:)`` bump it: both replace the session a refresh may
@@ -180,10 +185,12 @@ public actor TokenRefreshCoordinator {
         // for the login (CodeRabbit re-review, 2026-11-23).
         cachedAccessToken = nil
         cachedAccessTokenExpiresAt = 0
+        let leaving = outgoingReads.latest
         let task = Task<AccessTokenOutcome, Never> { [self] in
             if let rescued {
                 await outbox.revoke(rescued.refreshToken)
             }
+            _ = await leaving?.value
             let outcome = await adoptRotated(tokens, deviceId: deviceId, generation: started)
             if generation == started {
                 inFlight = nil
@@ -295,22 +302,32 @@ public actor TokenRefreshCoordinator {
     /// through the outbox, chosen AFTER the fence so no refresh moves it: a rescued successor, else
     /// the stored session (#97); without one only a rescue goes, through ``outbox``. ⛔ MEMORY FIRST,
     /// a refresh in flight is FENCED OFF (``generation``), and a login during the revoke keeps the store.
+    /// ⛔ AND IT HOLDS THE SINGLE-FLIGHT GATE THROUGH THE WIPE, as ``adopt(_:deviceId:)`` does for its
+    /// write: the session is on disk until then, so a caller waits, then finds no session.
     public func forget(revokingWith revokeClient: (any RevokeClient)? = nil) async {
         generation += 1
         let started = generation
-        inFlight = nil
         cachedAccessToken = nil
         cachedAccessTokenExpiresAt = 0
         let rescued = unpersistedSession
         unpersistedSession = nil
-        let signOut = revokeClient.map { RevokeOutbox(store: store, client: $0) }
-        if let rescued {
-            await (signOut ?? outbox).revoke(rescued.refreshToken)
-        } else if let signOut, let session = try? await store.read() {
-            await signOut.revoke(session.refreshToken)
+        let signOut = revokeClient.map { RevokeOutbox(store: store, client: $0, slot: outbox.slot) }
+        // ⛔ STARTED HERE, NOT INSIDE THE TASK, so a login from now on finds it (``OutgoingReads``).
+        let reading = rescued == nil && signOut != nil ? outgoingReads.start(from: store) : nil
+        let task = Task<AccessTokenOutcome, Never> { [self] in
+            if let rescued {
+                await (signOut ?? outbox).revoke(rescued.refreshToken)
+            } else if let signOut, let reading {
+                let ending = await reading.value
+                outgoingReads.finish(reading)
+                if let ending {
+                    await signOut.revoke(ending.refreshToken)
+                }
+            }
+            return await wipe(generation: started)
         }
-        guard generation == started else { return }
-        try? await store.clear()
+        inFlight = task
+        _ = await task.value
     }
 
     /// Local sign-out for an account the service DELETED: no revoke and no outbox entry, even for
@@ -319,14 +336,26 @@ public actor TokenRefreshCoordinator {
     public func forgetDeletedAccount() async {
         endedByDeletion.insert(generation)
         generation += 1
-        inFlight = nil
+        let started = generation
         cachedAccessToken = nil
         cachedAccessTokenExpiresAt = 0
         unpersistedSession = nil
-        try? await store.clear()
+        let task = Task<AccessTokenOutcome, Never> { [self] in await wipe(generation: started) }
+        inFlight = task
+        _ = await task.value
     }
 
     // ── Internals ────────────────────────────────────────────────────────────
+
+    /// The end of a sign-out, inside the task holding the gate. A login since then holds it instead.
+    private func wipe(generation started: Int) async -> AccessTokenOutcome {
+        guard generation == started else { return await supersededOutcome() }
+        try? await store.clear()
+        await outbox.slot.recordWaiting()
+        guard generation == started else { return await supersededOutcome() }
+        inFlight = nil
+        return .reauthRequired(.noSession)
+    }
 
     private func cachedIfFresh() -> String? {
         guard let token = cachedAccessToken else { return nil }
@@ -341,34 +370,6 @@ public actor TokenRefreshCoordinator {
             return .available(token)
         }
         return await supersededOutcome()
-    }
-
-    /// What an acquisition whose session was replaced answers; WHY that must not
-    /// be terminal is on ``RetryReason/sessionReplaced``: a sign-out left no
-    /// session, so terminal stands, and a login left one, on disk or as the rescue.
-    /// Internal, not private, only for ``discard(_:generation:)`` in its own file.
-    func supersededOutcome() async -> AccessTokenOutcome {
-        if unpersistedSession != nil {
-            return .retryLater(.sessionReplaced)
-        }
-        // ⛔ A LOGIN'S ADOPTION IS STILL MID-WRITE: the generation moved, so
-        // this caller no longer speaks for the session, but its replacement
-        // EXISTS and is holding the gate while its write lands; a terminal
-        // noSession here would clear live state and route to login while the
-        // login is saving. The gate is empty after a sign-out, which is
-        // exactly the case the store read below exists to answer (CodeRabbit,
-        // 2026-11-23).
-        if inFlight != nil {
-            return .retryLater(.sessionReplaced)
-        }
-        do {
-            if try await store.read() != nil {
-                return .retryLater(.sessionReplaced)
-            }
-            return .reauthRequired(.noSession)
-        } catch {
-            return .retryLater(.storeUnavailable)
-        }
     }
 
     private func acquire(
@@ -386,14 +387,19 @@ public actor TokenRefreshCoordinator {
 
         let stored: PersistedSession?
         do {
-            stored = try await store.read()
+            stored = try await storedSession()
         } catch {
             // ⛔ NOT A SIGN-OUT. A Keychain read fails transiently on a locked
             // device; reporting that as "no session" would sign the user out for
             // having locked their phone.
             return .retryLater(.storeUnavailable)
         }
-        guard let current = stored else { return .reauthRequired(.noSession) }
+        guard let current = stored else {
+            // ⛔ "NO SESSION" IS TERMINAL, SO ONLY THE SESSION ASKED ABOUT MAY GET IT. The reads suspend,
+            // and the one found missing, or named by the outbox, can be the one a login replaced.
+            guard generation != started else { return .reauthRequired(.noSession) }
+            return await supersededOrCached()
+        }
 
         let pending: String?
         do {
@@ -558,9 +564,12 @@ public actor TokenRefreshCoordinator {
             refreshTokenExpiresAt: tokens.refreshTokenExpiresAt,
             deviceId: deviceId
         )
+        // ⛔ A LOGIN REPLACED WHILE IT WAITED (``OutgoingReads``) IS NOT WRITTEN AT ALL: its write
+        // could land over the session that replaced it.
+        guard generation == started else { return await discard(successor, generation: started) }
         var persisted = true
         do {
-            try await store.write(successor)
+            try await persist(successor)
         } catch {
             persisted = false
         }

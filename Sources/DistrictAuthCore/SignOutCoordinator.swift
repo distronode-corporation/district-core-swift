@@ -48,7 +48,7 @@ public struct SignOutCoordinator: Sendable {
     ) {
         self.coordinator = coordinator
         self.revokeClient = revokeClient
-        outbox = RevokeOutbox(store: store, client: revokeClient)
+        outbox = RevokeOutbox(store: store, client: revokeClient, slot: coordinator.outbox.slot)
     }
 
     /// End the session: revoke server-side if possible, wipe locally always.
@@ -96,10 +96,15 @@ public struct SignOutCoordinator: Sendable {
     /// try again on the next launch, and there is nothing a user could do with
     /// the news.
     ///
-    /// ⚠️ IT CANNOT TOUCH THE CURRENT SESSION, WHICH IS WHAT MAKES RUNNING IT
-    /// UNCONDITIONALLY SAFE. `revokeNativeSession` matches on the presented
-    /// token's hash alone, not on its family and not on the user, so an entry
-    /// written before a re-login revokes exactly the one dead row it names.
+    /// ⛔ AND IT FINISHES THE LOCAL HALF of a sign-out the process did not live to finish: once
+    /// the server accepts, a stored session that still holds the drained token is wiped, and
+    /// only then is the entry dropped. A refused wipe keeps the entry for the next launch.
+    ///
+    /// ⚠️ IT CANNOT TOUCH ANY OTHER SESSION, WHICH IS WHAT MAKES RUNNING IT
+    /// UNCONDITIONALLY SAFE. The wipe compares the token in one step, and
+    /// `revokeNativeSession` matches on the presented token's hash alone, not on its
+    /// family and not on the user, so an entry written before a re-login revokes
+    /// exactly the one dead row it names.
     ///
     /// ⚠️ ON A DEFERRAL THE ENTRY IS LEFT EXACTLY AS IT WAS. There is no attempt
     /// counter and no backoff: once per process start is already the slowest

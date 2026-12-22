@@ -29,7 +29,7 @@ same way.</sub>
 [Quick start](#quick-start) below):
 
 ```swift
-.package(url: "https://github.com/distronode-corporation/district-core-swift", exact: "9.2.1"),
+.package(url: "https://github.com/distronode-corporation/district-core-swift", exact: "9.2.2"),
 .product(name: "DistrictL10n", package: "district-core-swift"),
 ```
 
@@ -72,7 +72,7 @@ deployment targets in `Package.swift`), plus Linux for building and testing.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/distronode-corporation/district-core-swift", exact: "9.2.1"),
+    .package(url: "https://github.com/distronode-corporation/district-core-swift", exact: "9.2.2"),
 ],
 ```
 
@@ -85,7 +85,7 @@ In an XcodeGen `project.yml`:
 packages:
   DistrictCore:
     url: https://github.com/distronode-corporation/district-core-swift
-    exactVersion: 9.2.1
+    exactVersion: 9.2.2
 ```
 
 ## Quick start

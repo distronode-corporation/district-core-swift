@@ -17,6 +17,16 @@ import Foundation
 /// so the only question this answers is whether the credential still needs
 /// chasing on a later launch.
 public protocol RevokeClient: Sendable {
+    /// Ask the server to end the session `refreshToken` belongs to.
+    ///
+    /// ⛔ IT MUST RETURN IN BOUNDED TIME. The sign-out holds the coordinator's gate until this
+    /// answers, so every ``TokenRefreshCoordinator/accessToken()`` caller waits with it, and
+    /// nothing in the package limits the wait. Put a timeout on the request and answer
+    /// ``RevokeOutcome/deferred(_:)`` when it passes.
+    ///
+    /// ⛔ AND IT MUST NOT AWAIT ``TokenRefreshCoordinator/accessToken()`` OR
+    /// ``TokenRefreshCoordinator/finishRefreshInFlight()``: both wait for the sign-out that is
+    /// waiting for this call, so none of them would ever return.
     func revoke(refreshToken: String) async -> RevokeOutcome
 }
 

@@ -7,6 +7,28 @@ import Foundation
 /// Split out of `TokenRefreshCoordinator.swift`, which sits at SwiftLint's 600-line
 /// `file_length` limit. Callers are in that file and this one only.
 extension TokenRefreshCoordinator {
+    /// The session on disk, or nil when there is none or a sign-out of it did not finish.
+    ///
+    /// ⛔ A SESSION THE REVOKE OUTBOX NAMES IS SIGNED OUT. ``RevokeOutbox/revoke(_:)`` records the
+    /// token before the network and the wipe comes after it, so a process that ends in between
+    /// leaves both on disk. Refreshing it at the next launch raced the retried revoke, and the
+    /// successor signed the person back in. The wipe is finished here instead, and the entry
+    /// stays for the drain. ⚠️ An outbox that cannot be read throws, as an unreadable session does.
+    func storedSession() async throws -> PersistedSession? {
+        guard let session = try await store.read() else { return nil }
+        guard try await store.pendingRevokeToken() == session.refreshToken else { return session }
+        try? await store.clear(ifHolding: session.refreshToken)
+        await outbox.slot.recordWaiting()
+        return nil
+    }
+
+    /// Write `session`, and with the one before it off the disk, record the revokes that waited
+    /// for that (``RevokeSlot``).
+    func persist(_ session: PersistedSession) async throws {
+        try await store.write(session)
+        await outbox.slot.recordWaiting()
+    }
+
     /// Try again to write a successor an earlier rotation could not persist.
     ///
     /// Best effort: if it still fails, the in-memory copy stays authoritative
@@ -15,12 +37,35 @@ extension TokenRefreshCoordinator {
     /// callers clear the marker and the rescue slot behind their own guard.
     func repersistRescuedSession(_ rescued: PersistedSession) async -> Bool {
         do {
-            try await store.write(rescued)
+            try await persist(rescued)
             return true
         } catch {
             // Deliberately silent. The rescue and the marker both stay, so the
             // next refresh carries the same rescue (CodeRabbit, 2026-11-23).
             return false
+        }
+    }
+
+    /// What an acquisition whose session was replaced answers; WHY that must not
+    /// be terminal is on ``RetryReason/sessionReplaced``: a sign-out left no
+    /// session, so terminal stands, and a login left one, on disk or as the rescue.
+    func supersededOutcome() async -> AccessTokenOutcome {
+        if unpersistedSession != nil {
+            return .retryLater(.sessionReplaced)
+        }
+        // ⛔ THE REPLACEMENT STILL HOLDS THE GATE: a login mid-write, where a terminal noSession would
+        // clear live state while it saves, or a sign-out not yet wiped. The retry waits for either;
+        // an empty gate means it is done, and the store read answers (CodeRabbit, 2026-11-23).
+        if inFlight != nil {
+            return .retryLater(.sessionReplaced)
+        }
+        do {
+            if try await store.read() != nil {
+                return .retryLater(.sessionReplaced)
+            }
+            return .reauthRequired(.noSession)
+        } catch {
+            return .retryLater(.storeUnavailable)
         }
     }
 

@@ -6,6 +6,33 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [9.2.2] - 2026-12-22
+
+A token request made while a sign-out is running waits for the sign-out to finish, and a sign-out
+interrupted by the app ending is finished at the next launch. No public API changes.
+
+### Fixed
+
+- A token request made while a sign-out is running now waits for the sign-out and then answers
+  `reauthRequired(.noSession)`. `TokenRefreshCoordinator.forget(revokingWith:)` and
+  `forgetDeletedAccount()` hold the single-flight gate until their wipe is done, as
+  `adopt(_:deviceId:)` does for a login.
+- A sign-out interrupted by the app ending is finished at the next launch: a stored session the
+  revoke outbox names is wiped and answered `reauthRequired(.noSession)` instead of refreshed,
+  and a sign-out records its token before it retries an earlier entry. An outbox that cannot be
+  read answers `retryLater(.storeUnavailable)`, as an unreadable session does.
+- The revoke outbox keeps the entry of a session until that session is off the device: another
+  token's revoke no longer replaces it, and an accepted revoke wipes the session it names before
+  it drops the entry. `SignOutCoordinator.drainPendingRevoke()` does the same at launch, and a
+  login made meanwhile keeps its session.
+- A token that a revoke finds in the outbox and replaces there, and which the service has not
+  accepted, is recorded again when the outbox is empty.
+- A login made while a sign-out is still reading the stored session waits for that read, so the
+  sign-out revokes the session it is ending and not the new one.
+- A token request older than a login is no longer answered `reauthRequired(.noSession)` because the
+  session it started for is gone. It gets the login's access token, or
+  `retryLater(.sessionReplaced)`.
+
 ## [9.2.1] - 2026-12-20
 
 Six new server error messages, five for hosted mail and one for a sending domain already
@@ -1270,7 +1297,8 @@ on 1.0.0.
   100% line coverage, gitleaks, zizmor and a public-hygiene check, plus a macOS job
   that builds for iOS and macOS.
 
-[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.2.1...HEAD
+[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.2.2...HEAD
+[9.2.2]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.2.2
 [9.2.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.2.1
 [9.2.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.2.0
 [9.1.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.1.0

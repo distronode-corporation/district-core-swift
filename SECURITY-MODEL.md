@@ -75,6 +75,7 @@ Mapped to the CWE Top 25 and the OWASP Top 10 where they apply to a client libra
 | --- | --- | --- |
 | Authorization code interception (CWE-294, CWE-345) | PKCE S256, checked against vectors from the service's own implementation | `Tests/DistrictAuthCoreTests/PKCEVectorTests.swift`, `PKCETests.swift` |
 | Replay and races on rotating refresh tokens (CWE-294, CWE-362) | One coordinator, coalesced callers, the in-flight marker written before sending | `Tests/DistrictAuthCoreTests/TokenRefreshConcurrencyTests.swift`, `TokenRefreshQuitTests.swift`, `TokenRefreshStoreBoundaryTests.swift` |
+| A session that outlives its sign-out (CWE-613, CWE-362) | A sign-out holds the refresh gate until its wipe is done; its token is recorded in the revoke outbox before the network, and a stored session the outbox names is wiped, not refreshed, at the next launch; a login's write waits until the sign-out has read the session it ends; the entry of a session still on disk is never replaced, and it is dropped only after that session is wiped | `Tests/DistrictAuthCoreTests/RefreshDuringSignOutRevokeTests.swift`, `KilledDuringSignOutTests.swift`, `LateRevokeOutboxTests.swift`, `LoginDuringSignOutReadTests.swift`, `SignOutCoordinatorTests.swift` |
 | Insecure storage of credentials (CWE-922, CWE-312) | The access token in memory only; the refresh token only through `TokenStore` | `Tests/DistrictAuthCoreTests/TokenRefreshStoreBoundaryTests.swift`, `FreshInstallTokenStoreTests.swift` |
 | Injection into URLs (CWE-74, CWE-88) | Typed segments, each percent-encoded, through `ApiURL` | `Tests/DistrictNetworkTests/ApiURLTests.swift`, `ApiPathTests.swift` |
 | Open redirect to a foreign host (CWE-601) | The hand-off address must be `https` on the API's own host | `Tests/DistrictNetworkTests/SchedulingHandoffClientTests.swift` (`aForeignHostIsRefusedEvenOverHttps`, `aNonHttpsAddressIsRefused`) |
@@ -83,6 +84,22 @@ Mapped to the CWE Top 25 and the OWASP Top 10 where they apply to a client libra
 | Duplicate side effects (CWE-837) | `ApiClient` never retries; a 401 is reported with the refused token and not resent | `Tests/DistrictNetworkTests/ApiClientFailureReportingTests.swift` (`testA401ReportsTheExactBearerAndIsNotResent`) |
 | Memory safety (CWE-787, CWE-416) | Swift 6 language mode with complete strict concurrency checking; the one shared mutable store is behind a lock | The compiler |
 | Secrets in the repository (CWE-798) | gitleaks over the whole history on every push and pull request | `.github/workflows/ci.yml` (`gitleaks`) |
+
+Three limits of the sign-out row, all when the process ends during a sign-out:
+
+- Before the outbox write, nothing is recorded, so the next launch finds the session as it
+  was and the person signs out again. This includes anything the app does before it calls
+  the package.
+- The outbox holds one token. A sign-out records its own before it retries one left by an
+  earlier sign-out, so if the process ends during that retry the earlier token is no longer
+  tracked. It is off the device by then, and it expires on the service's schedule. If that
+  retry is not accepted, the earlier token is kept in memory and recorded again when the
+  outbox is empty, so the same holds if the process ends before that.
+- A token that comes to be revoked while the entry names the session still on disk, such as
+  that of a login replaced before it was stored, does not take the entry. It is sent to the
+  service at once, but it is recorded only when that session is off the disk. If the process
+  ends before then and the service did not accept it, it is no longer tracked and expires on
+  the service's schedule. It is not the session on disk, so the next launch cannot resume it.
 
 CodeQL analyses the Swift library targets (`codeql-swift.yml`) and the workflows
 (`codeql.yml`), and zizmor checks the workflows on every push and pull request.

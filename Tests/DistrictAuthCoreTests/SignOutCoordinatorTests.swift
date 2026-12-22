@@ -105,12 +105,11 @@ final class SignOutCoordinatorTests: XCTestCase {
         await expectEqual([.read, .readRevoke, .markRevokePending, .clear]) { await store.operations }
     }
 
-    /// ⛔ AND ON THE ACCEPTED PATH THE OUTBOX IS CLEARED BEFORE THE WIPE TOO, so
-    /// there is no moment at which a crash would leave an entry for a token the
-    /// server has already forgotten. ⚠️ A stale entry is harmless (the drain
-    /// would get one 200 and clear it), but an unnecessary network call on a
-    /// later launch is still worth not making.
-    func testTheAcceptedPathClearsTheOutboxBeforeTheWipe() async {
+    /// ⛔ AND ON THE ACCEPTED PATH THE ENTRY GOES ONLY AFTER THE SESSION, so there is no
+    /// moment at which a crash would leave the session on disk with nothing saying that it is
+    /// signed out. ⚠️ A crash between the two leaves a stale entry, which is harmless: the drain
+    /// gets one 200 and clears it.
+    func testTheAcceptedPathClearsTheOutboxOnlyAfterTheSession() async {
         let store = SpyTokenStore(session: AuthFixtures.session())
         let client = ScriptedRevokeClient(script: [.accepted])
         let (signOut, _) = makeCoordinator(store: store, revoke: client)
@@ -120,9 +119,9 @@ final class SignOutCoordinatorTests: XCTestCase {
         // ⚠️ THE `.clearRevokePendingIfHolding` IS THE ACKNOWLEDGEMENT'S
         // COMPARE-AND-CLEAR, one step the spy implements itself, like every
         // conformer now that the protocol supplies no default.
-        await expectEqual([.read, .readRevoke, .markRevokePending, .clearRevokePendingIfHolding, .clear]) {
-            await store.operations
-        }
+        await expectEqual([
+            .read, .readRevoke, .markRevokePending, .clearIfHolding, .clearRevokePendingIfHolding, .clear,
+        ]) { await store.operations }
     }
 
     /// ⛔ A THROWN READ SKIPS THE REVOKE AND STILL FORGETS. A locked device

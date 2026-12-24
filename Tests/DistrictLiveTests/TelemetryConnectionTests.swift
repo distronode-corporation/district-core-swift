@@ -334,6 +334,7 @@ final class TelemetryConnectionLifecycleTests: TelemetryConnectionTestCase {
         XCTAssertEqual(
             connection.handle(.broken(reason: "reset", attempt: 1), atMilliseconds: t0 + 10, jitter: 0),
             [
+                .close(attempt: 1),
                 .emit(.reconnecting(delayMilliseconds: 1000, cause: .network("reset"))),
                 .schedule(.backoff, afterMilliseconds: 1000, attempt: 1),
             ]

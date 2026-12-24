@@ -6,6 +6,14 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- A list that asks for more rows twice at the same moment no longer skips a page.
+  `OffsetPager.loadNext(limit:)` waits for the window already being fetched and then fetches the
+  next one (#139).
+- A telemetry socket that breaks is closed and released before the connection tries again, so a
+  network drop or a wake from sleep no longer leaves a socket behind (#138).
+
 ## [9.2.2] - 2026-12-22
 
 A token request made while a sign-out is running waits for the sign-out to finish, and a sign-out

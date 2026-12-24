@@ -207,6 +207,97 @@ final class OffsetPagerTests: XCTestCase {
         XCTAssertEqual(slice.successOnly?.isDiscarded, true)
     }
 
+    // MARK: - Overlapping loads
+
+    /// ⛔ THE REPRO FOR THE SKIPPED PAGE. The last row and the footer both ask for more while
+    /// window 50 is in flight. Both used to fetch it and both advanced the offset, to 150, so
+    /// rows 100 to 149 were never shown.
+    func testOverlappingLoadsFetchOneWindowAfterTheOther() async {
+        let hold = HeldFetch()
+        let pager = Self.rowPager(holdingOffset: 50, on: hold)
+        _ = await pager.loadNext(limit: 50)
+
+        let first = Task { await pager.loadNext(limit: 50) }
+        await hold.waitUntilHeld()
+        let others = (0 ..< 2).map { _ in Task { await pager.loadNext(limit: 50) } }
+        await Self.waitForWaitingLoads(2, in: pager)
+        await hold.release()
+
+        let window = await first.value
+        XCTAssertEqual(window.successOnly?.items.first, "row-50")
+        // Which of the two goes first is up to the scheduler; each gets a window of its own.
+        var starts: Set<String?> = []
+        for other in others {
+            let slice = await other.value
+            XCTAssertEqual(slice.successOnly?.items.count, 50)
+            starts.insert(slice.successOnly?.items.first)
+        }
+        XCTAssertEqual(starts, ["row-100", "row-150"])
+        let offset = await pager.offset
+        XCTAssertEqual(offset, 200)
+    }
+
+    /// ⛔ A WAITING LOAD IS NOT CARRIED OVER INTO THE NEW FEED, and the new feed does not
+    /// wait for the old one's window.
+    func testALoadWaitingAcrossAResetIsDiscarded() async {
+        let hold = HeldFetch()
+        let pager = Self.rowPager(holdingOffset: 0, on: hold)
+
+        let stale = Task { await pager.loadNext(limit: 50) }
+        await hold.waitUntilHeld()
+        let waiting = Task { await pager.loadNext(limit: 50) }
+        await Self.waitForWaitingLoads(1, in: pager)
+        await pager.reset()
+
+        let slice = await waiting.value
+        XCTAssertEqual(slice.successOnly?.isDiscarded, true)
+        let refreshed = await pager.loadNext(limit: 50)
+        XCTAssertEqual(refreshed.successOnly?.items.first, "row-0")
+
+        await hold.release()
+        let staleSlice = await stale.value
+        XCTAssertEqual(staleSlice.successOnly?.isDiscarded, true)
+        let offset = await pager.offset
+        XCTAssertEqual(offset, 50)
+    }
+
+    /// ⛔ THE OLD FEED'S WINDOW LANDS WHILE THE NEW FEED IS LOADING, and the new feed is still
+    /// loading afterwards: a further load waits rather than asking for the same window.
+    func testAStaleWindowDoesNotEndTheNewFeedsLoad() async {
+        let old = HeldFetch()
+        let new = HeldFetch()
+        let pager = OffsetPager<String>(
+            identify: { $0 },
+            fetch: { limit, offset in
+                // The old feed asks for 50 rows and the new one for 40.
+                if limit == 50 {
+                    await old.holdOnce()
+                } else {
+                    await new.holdOnce()
+                }
+                return .success(OffsetPage(items: (offset ..< offset + limit).map { "row-\($0)" }, total: nil))
+            }
+        )
+
+        let stale = Task { await pager.loadNext(limit: 50) }
+        await old.waitUntilHeld()
+        await pager.reset()
+        let first = Task { await pager.loadNext(limit: 40) }
+        await new.waitUntilHeld()
+        await old.release()
+        let staleSlice = await stale.value
+        XCTAssertEqual(staleSlice.successOnly?.isDiscarded, true)
+
+        let second = Task { await pager.loadNext(limit: 40) }
+        await Self.waitForWaitingLoads(1, in: pager)
+        await new.release()
+
+        let firstSlice = await first.value
+        let secondSlice = await second.value
+        XCTAssertEqual(firstSlice.successOnly?.items.first, "row-0")
+        XCTAssertEqual(secondSlice.successOnly?.items.first, "row-40")
+    }
+
     // MARK: - One non-empty window
 
     /// ⛔ AN EMPTY SLICE THAT IS NOT THE END IS FETCHED THROUGH, so a fully
@@ -291,6 +382,23 @@ final class OffsetPagerTests: XCTestCase {
         XCTAssertEqual(slice.successOnly?.isDiscarded, true)
         let offset = await pager.offset
         XCTAssertEqual(offset, 0)
+    }
+
+    /// Return once `count` calls wait for the window `pager` is fetching. ⚠️ Bounded, so that a
+    /// pager that stopped waiting is a red test and not a stuck CI job.
+    private static func waitForWaitingLoads(
+        _ count: Int,
+        in pager: OffsetPager<String>,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) async {
+        for _ in 0 ..< 1000 {
+            if await pager.waitingLoads >= count {
+                return
+            }
+            try? await Task.sleep(nanoseconds: 5_000_000)
+        }
+        XCTFail("no \(count) waiting loads", file: file, line: line)
     }
 
     /// Rows `row-<offset>` onward, one window per call; the window at

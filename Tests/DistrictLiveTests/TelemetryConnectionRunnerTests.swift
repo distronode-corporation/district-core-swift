@@ -108,7 +108,8 @@ final class TelemetryConnectionRunnerTests: XCTestCase {
         await runner.stop()
     }
 
-    func testABrokenSocketIsFedBack() async {
+    /// ⛔ AND CLOSED, or each network drop would leave one more socket and its ping loop behind.
+    func testABrokenSocketIsFedBackAndClosed() async {
         let runner = makeRunner()
         var updates = runner.updates.makeAsyncIterator()
         await runner.start()
@@ -122,6 +123,7 @@ final class TelemetryConnectionRunnerTests: XCTestCase {
         guard case .reconnecting(_, .network) = update else {
             return XCTFail("expected a network reconnect, got \(String(describing: update))")
         }
+        await waitUntil { socket.isClosed }
         await runner.stop()
     }
 

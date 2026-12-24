@@ -34,7 +34,8 @@ public struct OffsetSlice<Item: Sendable>: Sendable {
     public let isEnd: Bool
     /// The raw number of rows the server returned, before deduplication.
     public let receivedCount: Int
-    /// ⛔ THE PAGER WAS RESET WHILE THIS WINDOW WAS IN FLIGHT, SO IT WAS THROWN AWAY.
+    /// ⛔ THE PAGER WAS RESET WHILE THIS WINDOW WAS IN FLIGHT, OR WAITING FOR THE ONE BEFORE
+    /// IT, SO IT WAS THROWN AWAY.
     /// A NO-OP, NEVER THE END OF THE FEED: ``isEnd`` is false and ``items`` is empty,
     /// and a caller must change nothing on screen, because whoever called
     /// ``OffsetPager/reset()`` now owns the list.
@@ -87,6 +88,10 @@ public struct OffsetSlice<Item: Sendable>: Sendable {
 /// stale page lands it would advance the RESET pager: scroll to the end, pull to
 /// refresh, and the next scroll asks for offset 100 while rows 50 to 99 are never
 /// shown, with no error anywhere. ``generation`` is what refuses that page.
+///
+/// ⛔ TWO OVERLAPPING ``loadNext(limit:)`` CALLS RUN ONE AFTER THE OTHER, for the same
+/// reason. Both would ask for offset 50 and both would advance it, and rows 100 to 149
+/// would never be shown. The second waits and then fetches the window that is next by then.
 public actor OffsetPager<Item: Sendable> {
     public typealias Fetch = @Sendable (_ limit: Int, _ offset: Int) async -> Result<OffsetPage<Item>, ApiError>
 
@@ -105,6 +110,10 @@ public actor OffsetPager<Item: Sendable> {
     /// fetch belongs to a feed that no longer exists and comes back
     /// ``OffsetSlice/isDiscarded``.
     private var generation = 0
+
+    /// Whether a window of this generation is being fetched, and the calls that wait for it.
+    private var isLoading = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
 
     public init(
         identify: @escaping @Sendable (Item) -> String?,
@@ -125,13 +134,26 @@ public actor OffsetPager<Item: Sendable> {
         nextOffset
     }
 
-    /// Fetch the next window.
+    /// How many calls wait for the window being fetched. For tests.
+    var waitingLoads: Int {
+        waiters.count
+    }
+
+    /// Fetch the next window, after the one being fetched, if there is one.
     ///
     /// - Parameter limit: ⚠️ THE SERVER CLAMPS IT TO 100 and a non-positive value
     ///   falls back to its DEFAULT of 10 rather than being clamped up, so
     ///   passing 0 quietly yields ten rows and a first page that looks like the
     ///   whole feed. Ask for what you want, under 100.
     public func loadNext(limit: Int) async -> Result<OffsetSlice<Item>, ApiError> {
+        let started = generation
+        // ⚠️ A LOOP: every waiter is released at once, and the first to run is loading again
+        // when the next one looks.
+        while isLoading {
+            await withCheckedContinuation { waiters.append($0) }
+            guard started == generation else { return .success(.discarded) }
+        }
+
         // ⚠️ A finished feed answers an empty end-slice rather than issuing
         // another request. The alternative (one wasted round trip per scroll to
         // the bottom) is what an infinite list does when nothing tracks the end.
@@ -139,11 +161,13 @@ public actor OffsetPager<Item: Sendable> {
             return .success(OffsetSlice(items: [], isEnd: true, receivedCount: 0))
         }
 
-        let started = generation
+        isLoading = true
         let outcome = await fetch(limit, nextOffset)
         // ⛔ CHECKED AFTER THE AWAIT, AND FOR A FAILURE TOO. A stale failure would
         // put a "Could not load more" footer under a feed that never asked.
+        // ⚠️ IT LEAVES `isLoading` ALONE THEN: that belongs to the new feed.
         guard started == generation else { return .success(.discarded) }
+        finishLoading()
 
         switch outcome {
         case let .success(page):
@@ -168,6 +192,18 @@ public actor OffsetPager<Item: Sendable> {
         nextOffset = 0
         finished = false
         generation += 1
+        // The new feed does not wait for the old one's window, and the calls that did are
+        // answered as discarded.
+        finishLoading()
+    }
+
+    private func finishLoading() {
+        isLoading = false
+        let released = waiters
+        waiters = []
+        for waiter in released {
+            waiter.resume()
+        }
     }
 
     /// One window that either carries NEW rows, reaches the end, or was discarded.

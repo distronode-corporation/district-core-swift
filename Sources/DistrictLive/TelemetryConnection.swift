@@ -227,7 +227,10 @@ public struct TelemetryConnection: Sendable, Equatable {
             return received(frame, openedAt: openedAt, now: now, jitter: jitter)
         case let .broken(reason, attempt):
             guard attempt == self.attempt, case let .open(openedAt, _) = phase else { return [] }
-            return retry(.network(reason), stable: isStable(openedAt, now), jitter: jitter)
+            // ⚠️ CLOSED EVEN THOUGH IT BROKE: the close is what makes the driver let go of the
+            // socket and its adapter end the ping loop.
+            return [.close(attempt: attempt)]
+                + retry(.network(reason), stable: isStable(openedAt, now), jitter: jitter)
         case let .timerFired(timer, attempt):
             guard attempt == self.attempt else { return [] }
             return timerFired(timer, now: now, jitter: jitter)

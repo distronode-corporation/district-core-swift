@@ -6,6 +6,11 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- A telemetry socket that breaks is closed and released before the connection tries again, so a
+  network drop or a wake from sleep no longer leaves a socket behind (#138).
+
 ## [9.2.2] - 2026-12-22
 
 A token request made while a sign-out is running waits for the sign-out to finish, and a sign-out

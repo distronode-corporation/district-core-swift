@@ -393,7 +393,9 @@ final class OffsetPagerTests: XCTestCase {
         line: UInt = #line
     ) async {
         for _ in 0 ..< 1000 {
-            if await pager.waitingLoads >= count { return }
+            if await pager.waitingLoads >= count {
+                return
+            }
             try? await Task.sleep(nanoseconds: 5_000_000)
         }
         XCTFail("no \(count) waiting loads", file: file, line: line)

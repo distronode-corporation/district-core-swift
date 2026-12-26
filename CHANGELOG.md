@@ -6,6 +6,11 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [9.3.0] - 2026-12-26
+
+This version holds two fixes and one dependency update. There is no new feature and no public API
+change.
+
 ### Fixed
 
 - A list that asks for more rows twice at the same moment no longer skips a page.
@@ -13,6 +18,11 @@ All notable changes to this package are recorded here. The format is based on
   next one (#139).
 - A telemetry socket that breaks is closed and released before the connection tries again, so a
   network drop or a wake from sleep no longer leaves a socket behind (#138).
+
+### Changed
+
+- swift-crypto is 5.4.0 (was 5.2.0) (#153). The package pins it exactly, so an app that pins
+  swift-crypto itself has to move to the same version.
 
 ## [9.2.2] - 2026-12-22
 
@@ -1305,7 +1315,8 @@ on 1.0.0.
   100% line coverage, gitleaks, zizmor and a public-hygiene check, plus a macOS job
   that builds for iOS and macOS.
 
-[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.2.2...HEAD
+[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.3.0...HEAD
+[9.3.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.3.0
 [9.2.2]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.2.2
 [9.2.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.2.1
 [9.2.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.2.0

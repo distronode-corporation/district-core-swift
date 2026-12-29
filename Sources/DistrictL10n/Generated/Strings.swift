@@ -341,11 +341,47 @@ package enum ApiErrorCopy {
     /// `api_error.last_agency_member`
     package static var lastAgencyMember: String { L10nRuntime.locale == .frCA ? "Il s'agit de la dernière personne administratrice de l'espace de travail, elle ne peut donc être ni retirée ni rétrogradée." : "This is the last administrator of the workspace, so it cannot be removed or demoted." }
 
+    /// `api_error.linear_connection_changed`
+    package static var linearConnectionChanged: String { L10nRuntime.locale == .frCA ? "La connexion Linear a été modifiée entre-temps, alors rien n'a été enregistré. Vérifiez-la ci-dessous et réessayez." : "The Linear connection was changed meanwhile, so nothing was saved. Check it below and try again." }
+
     /// `api_error.live_changed`
     package static var liveChanged: String { L10nRuntime.locale == .frCA ? "Quelqu'un a modifié ces réglages depuis la rédaction du brouillon. Mettez le brouillon à jour avec les réglages en vigueur, relisez-le, puis publiez-le." : "Someone changed these settings since they were drafted. Rebase the draft on the live settings, review it, then publish." }
 
     /// `api_error.mail_attachment_too_large`
     package static var mailAttachmentTooLarge: String { L10nRuntime.locale == .frCA ? "Cette pièce jointe est trop volumineuse pour être téléchargée ici. Ouvrez-la plutôt dans votre application de courriel." : "That attachment is too large to download here. Open it in your mail app instead." }
+
+    /// `api_error.mail_bad_recipient`
+    package static var mailBadRecipient: String { L10nRuntime.locale == .frCA ? "Non envoyé. Une des adresses n'est pas valide." : "Not sent. One of the addresses is not valid." }
+
+    /// `api_error.mail_cannot_send_as`
+    package static var mailCannotSendAs: String { L10nRuntime.locale == .frCA ? "Non envoyé. Vous ne pouvez pas envoyer à partir de cette adresse pour le moment." : "Not sent. You cannot send from this address at the moment." }
+
+    /// `api_error.mail_conversation_changed`
+    package static var mailConversationChanged: String { L10nRuntime.locale == .frCA ? "Cette conversation a changé. Rechargez-la, puis supprimez-la." : "This conversation has changed. Load it again, then delete it." }
+
+    /// `api_error.mail_daily_limit`
+    package static var mailDailyLimit: String { L10nRuntime.locale == .frCA ? "Non envoyé. Vous avez atteint la limite de 200 destinataires en 24 heures." : "Not sent. You have reached the limit of 200 recipients in 24 hours." }
+
+    /// `api_error.mail_draft_again_later`
+    package static var mailDraftAgainLater: String { L10nRuntime.locale == .frCA ? "Vous ne pouvez pas encore réécrire ce courriel. Réessayez dans quelques minutes." : "This email cannot be written again yet. Try again in a few minutes." }
+
+    /// `api_error.mail_draft_changed`
+    package static var mailDraftChanged: String { L10nRuntime.locale == .frCA ? "Ce brouillon a été modifié dans une autre fenêtre. Rechargez-le." : "This draft was changed in another window. Load it again." }
+
+    /// `api_error.mail_draft_file_size`
+    package static var mailDraftFileSize: String { L10nRuntime.locale == .frCA ? "Un fichier peut avoir au plus 10\u{00A0}Mo. Un courriel peut avoir 10 fichiers, 25\u{00A0}Mo au total." : "A file can be 10 MB at most. One email can have 10 files, 25 MB in total." }
+
+    /// `api_error.mail_draft_file_type`
+    package static var mailDraftFileType: String { L10nRuntime.locale == .frCA ? "Ce type de fichier ne peut pas être envoyé. Vous pouvez envoyer des images et des fichiers PDF, Word, Excel et PowerPoint." : "This type of file cannot be sent. You can send pictures, PDF, Word, Excel and PowerPoint files." }
+
+    /// `api_error.mail_draft_files_full`
+    package static var mailDraftFilesFull: String { L10nRuntime.locale == .frCA ? "Les fichiers de vos brouillons occupent 50\u{00A0}Mo. Retirez-en avant d'en ajouter." : "The files in your drafts take up 50 MB. Remove some before you add more." }
+
+    /// `api_error.mail_draft_gone`
+    package static var mailDraftGone: String { L10nRuntime.locale == .frCA ? "Ce brouillon n'existe plus. Il a été envoyé ou supprimé." : "This draft no longer exists. It was sent or deleted." }
+
+    /// `api_error.mail_files_left_out`
+    package static var mailFilesLeftOut: String { L10nRuntime.locale == .frCA ? "Certains fichiers du courriel d'origine ne peuvent pas être envoyés." : "Some files of the original email cannot be sent." }
 
     /// `api_error.mail_mailbox_not_ready`
     package static var mailMailboxNotReady: String { L10nRuntime.locale == .frCA ? "Cette boîte aux lettres est encore en cours de configuration. Réessayez dans quelques minutes." : "This mailbox is still being set up. Try again in a few minutes." }
@@ -353,11 +389,35 @@ package enum ApiErrorCopy {
     /// `api_error.mail_no_mailbox`
     package static var mailNoMailbox: String { L10nRuntime.locale == .frCA ? "Vous n'avez pas de boîte aux lettres hébergée dans cet espace de travail." : "You do not have a hosted mailbox in this workspace." }
 
+    /// `api_error.mail_no_recipient`
+    package static var mailNoRecipient: String { L10nRuntime.locale == .frCA ? "Non envoyé. Ajoutez une adresse dans le champ À." : "Not sent. Add an address in To." }
+
     /// `api_error.mail_not_available`
     package static var mailNotAvailable: String { L10nRuntime.locale == .frCA ? "Le courriel hébergé n'est pas encore offert dans la région de cet espace de travail." : "Hosted email is not available in this workspace's region yet." }
 
     /// `api_error.mail_not_configured`
     package static var mailNotConfigured: String { L10nRuntime.locale == .frCA ? "La lecture des courriels n'est pas encore configurée sur ce serveur. Réessayez plus tard." : "Reading email is not set up on this server yet. Try again later." }
+
+    /// `api_error.mail_opted_out`
+    package static var mailOptedOut: String { L10nRuntime.locale == .frCA ? "Non envoyé. Un des destinataires ne veut pas recevoir de messages de cet espace de travail." : "Not sent. One of the recipients does not want messages from this workspace." }
+
+    /// `api_error.mail_send_busy`
+    package static var mailSendBusy: String { L10nRuntime.locale == .frCA ? "Non envoyé. Trop de courriels sont envoyés en ce moment. Réessayez dans une minute." : "Not sent. Too many emails are being sent right now. Try again in a minute." }
+
+    /// `api_error.mail_send_refused`
+    package static var mailSendRefused: String { L10nRuntime.locale == .frCA ? "Non envoyé. Le courriel a été refusé. Vérifiez les adresses et les fichiers, puis réessayez." : "Not sent. The email was refused. Check the addresses and the files, then try again." }
+
+    /// `api_error.mail_sender_changed`
+    package static var mailSenderChanged: String { L10nRuntime.locale == .frCA ? "Non envoyé. Vous ne pouvez plus envoyer à partir de cette adresse. Choisissez-en une autre dans le champ De." : "Not sent. You can no longer send from this address. Choose another one in From." }
+
+    /// `api_error.mail_too_many_drafts`
+    package static var mailTooManyDrafts: String { L10nRuntime.locale == .frCA ? "Vous avez 50 brouillons. Supprimez-en un avant d'écrire un nouveau courriel." : "You have 50 drafts. Delete one before you write a new email." }
+
+    /// `api_error.mail_too_many_files`
+    package static var mailTooManyFiles: String { L10nRuntime.locale == .frCA ? "Ce courriel contient trop de fichiers pour en ouvrir un ici. Ouvrez-le plutôt dans votre application de courriel." : "This email has too many files to open one here. Open it in your mail app instead." }
+
+    /// `api_error.mail_too_many_recipients`
+    package static var mailTooManyRecipients: String { L10nRuntime.locale == .frCA ? "Non envoyé. Un courriel peut avoir 20 destinataires au plus, Cc et Cci compris." : "Not sent. An email can have 20 recipients at most, Cc and Bcc included." }
 
     /// `api_error.mailbox_not_found`
     package static var mailboxNotFound: String { L10nRuntime.locale == .frCA ? "Aucune boîte de réception n'est connectée à cet espace de travail." : "No mailbox is connected to this workspace." }
@@ -424,6 +484,12 @@ package enum ApiErrorCopy {
 
     /// `api_error.message_not_found`
     package static var messageNotFound: String { L10nRuntime.locale == .frCA ? "Ce message est introuvable." : "That message could not be found." }
+
+    /// `api_error.message_send_in_progress`
+    package static var messageSendInProgress: String { L10nRuntime.locale == .frCA ? "Ce message est toujours en cours d'envoi. Vérifiez la conversation dans un instant." : "This message is still being sent. Check the conversation in a moment." }
+
+    /// `api_error.message_send_unconfirmed`
+    package static var messageSendUnconfirmed: String { L10nRuntime.locale == .frCA ? "Ce message a peut-être déjà été envoyé. Vérifiez la conversation avant de l'envoyer de nouveau." : "This message may already have been sent. Check the conversation before you send it again." }
 
     /// `api_error.message_too_long`
     package static var messageTooLong: String { L10nRuntime.locale == .frCA ? "Ce message est trop long." : "That message is too long." }
@@ -2114,7 +2180,7 @@ package enum WireCopy {
     package static var workflowActionReasonContactNotFound: String { L10nRuntime.locale == .frCA ? "Contact introuvable" : "Contact not found" }
 
     /// `wire.workflow_action_reason.dnc`
-    package static var workflowActionReasonDnc: String { L10nRuntime.locale == .frCA ? "Liste d'exclusion" : "DNC" }
+    package static var workflowActionReasonDnc: String { L10nRuntime.locale == .frCA ? "Non envoyé\u{00A0}: cette personne est sur la liste d'exclusion" : "Not sent: this person is on the do-not-contact list" }
 
     /// `wire.workflow_action_reason.dormant`
     package static var workflowActionReasonDormant: String { L10nRuntime.locale == .frCA ? "Inactif" : "Dormant" }
@@ -2175,6 +2241,9 @@ package enum WireCopy {
 
     /// `wire.workflow_action_reason.no_sending_number`
     package static var workflowActionReasonNoSendingNumber: String { L10nRuntime.locale == .frCA ? "Aucun numéro d'envoi" : "No sending number" }
+
+    /// `wire.workflow_action_reason.opt_out_check_failed`
+    package static var workflowActionReasonOptOutCheckFailed: String { L10nRuntime.locale == .frCA ? "Courriel non envoyé\u{00A0}: la liste d'exclusion n'a pas pu être vérifiée" : "Not emailed: the do-not-contact list could not be checked" }
 
     /// `wire.workflow_action_reason.postmark_missing`
     package static var workflowActionReasonPostmarkMissing: String { L10nRuntime.locale == .frCA ? "Postmark non configuré" : "Postmark missing" }

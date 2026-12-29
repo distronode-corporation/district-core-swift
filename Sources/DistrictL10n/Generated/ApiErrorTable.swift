@@ -94,6 +94,8 @@ enum ApiErrorTable {
         case "email_changed": return ApiErrorCopy.emailChanged
         case "no_email": return ApiErrorCopy.noEmail
         case "email_unconfirmed": return ApiErrorCopy.emailUnconfirmed
+        case "message_send_in_progress": return ApiErrorCopy.messageSendInProgress
+        case "message_send_unconfirmed": return ApiErrorCopy.messageSendUnconfirmed
         case "audition_busy": return ApiErrorCopy.auditionBusy
         case "audition_daily_cap": return ApiErrorCopy.auditionDailyCap
         case "pin_conflict": return ApiErrorCopy.pinConflict
@@ -248,6 +250,7 @@ enum ApiErrorTable {
         case "reply_failed": return ApiErrorCopy.replyFailed
         case "status_change_failed": return ApiErrorCopy.statusChangeFailed
         case "jira_not_connected": return ApiErrorCopy.jiraNotConnected
+        case "linear_connection_changed": return ApiErrorCopy.linearConnectionChanged
         case "service_not_configured": return ApiErrorCopy.serviceNotConfigured
         case "service_unavailable": return ApiErrorCopy.serviceUnavailable
         case "upstream_error": return ApiErrorCopy.upstreamError
@@ -278,6 +281,25 @@ enum ApiErrorTable {
         case "mail_no_mailbox": return ApiErrorCopy.mailNoMailbox
         case "mail_mailbox_not_ready": return ApiErrorCopy.mailMailboxNotReady
         case "mail_attachment_too_large": return ApiErrorCopy.mailAttachmentTooLarge
+        case "mail_too_many_files": return ApiErrorCopy.mailTooManyFiles
+        case "mail_conversation_changed": return ApiErrorCopy.mailConversationChanged
+        case "mail_draft_gone": return ApiErrorCopy.mailDraftGone
+        case "mail_draft_changed": return ApiErrorCopy.mailDraftChanged
+        case "mail_draft_again_later": return ApiErrorCopy.mailDraftAgainLater
+        case "mail_too_many_drafts": return ApiErrorCopy.mailTooManyDrafts
+        case "mail_draft_file_size": return ApiErrorCopy.mailDraftFileSize
+        case "mail_draft_files_full": return ApiErrorCopy.mailDraftFilesFull
+        case "mail_draft_file_type": return ApiErrorCopy.mailDraftFileType
+        case "mail_cannot_send_as": return ApiErrorCopy.mailCannotSendAs
+        case "mail_sender_changed": return ApiErrorCopy.mailSenderChanged
+        case "mail_no_recipient": return ApiErrorCopy.mailNoRecipient
+        case "mail_bad_recipient": return ApiErrorCopy.mailBadRecipient
+        case "mail_too_many_recipients": return ApiErrorCopy.mailTooManyRecipients
+        case "mail_opted_out": return ApiErrorCopy.mailOptedOut
+        case "mail_files_left_out": return ApiErrorCopy.mailFilesLeftOut
+        case "mail_daily_limit": return ApiErrorCopy.mailDailyLimit
+        case "mail_send_refused": return ApiErrorCopy.mailSendRefused
+        case "mail_send_busy": return ApiErrorCopy.mailSendBusy
         default: return nil
         }
     }

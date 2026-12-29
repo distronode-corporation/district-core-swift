@@ -6,6 +6,19 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- 22 server error messages, in English and French: 19 for hosted mail (drafts, files, recipients
+  and sending), two for a text or WhatsApp message whose sending is not confirmed yet, and one for a
+  Linear connection that was changed meanwhile.
+- A label for a workflow email that was not sent because the do-not-contact list could not be
+  checked.
+
+### Changed
+
+- A workflow step that was not sent because of the do-not-contact list says so in a full sentence
+  (it said "DNC").
+
 ## [9.3.0] - 2026-12-26
 
 This version holds two fixes and one dependency update. There is no new feature and no public API

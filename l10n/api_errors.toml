@@ -850,6 +850,15 @@ tier = "T2"
 state = "reviewed"
 note = "Shown on any screen when the service refuses a request with the error code `last_agency_member`, in place of the service's own English."
 
+[api_error.linear_connection_changed]
+en = "The Linear connection was changed meanwhile, so nothing was saved. Check it below and try again."
+fr = "La connexion Linear a été modifiée entre-temps, alors rien n'a été enregistré. Vérifiez-la ci-dessous et réessayez."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `linear_connection_changed`, in place of the service's own English."
+
 [api_error.live_changed]
 en = "Someone changed these settings since they were drafted. Rebase the draft on the live settings, review it, then publish."
 fr = "Quelqu'un a modifié ces réglages depuis la rédaction du brouillon. Mettez le brouillon à jour avec les réglages en vigueur, relisez-le, puis publiez-le."
@@ -867,6 +876,105 @@ screen = "api_error"
 tier = "T2"
 state = "reviewed"
 note = "Shown on any screen when the service refuses a request with the error code `mail_attachment_too_large`, in place of the service's own English."
+
+[api_error.mail_bad_recipient]
+en = "Not sent. One of the addresses is not valid."
+fr = "Non envoyé. Une des adresses n'est pas valide."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_bad_recipient`, in place of the service's own English."
+
+[api_error.mail_cannot_send_as]
+en = "Not sent. You cannot send from this address at the moment."
+fr = "Non envoyé. Vous ne pouvez pas envoyer à partir de cette adresse pour le moment."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_cannot_send_as`, in place of the service's own English."
+
+[api_error.mail_conversation_changed]
+en = "This conversation has changed. Load it again, then delete it."
+fr = "Cette conversation a changé. Rechargez-la, puis supprimez-la."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_conversation_changed`, in place of the service's own English."
+
+[api_error.mail_daily_limit]
+en = "Not sent. You have reached the limit of 200 recipients in 24 hours."
+fr = "Non envoyé. Vous avez atteint la limite de 200 destinataires en 24 heures."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_daily_limit`, in place of the service's own English."
+
+[api_error.mail_draft_again_later]
+en = "This email cannot be written again yet. Try again in a few minutes."
+fr = "Vous ne pouvez pas encore réécrire ce courriel. Réessayez dans quelques minutes."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_draft_again_later`, in place of the service's own English."
+
+[api_error.mail_draft_changed]
+en = "This draft was changed in another window. Load it again."
+fr = "Ce brouillon a été modifié dans une autre fenêtre. Rechargez-le."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_draft_changed`, in place of the service's own English."
+
+[api_error.mail_draft_file_size]
+en = "A file can be 10 MB at most. One email can have 10 files, 25 MB in total."
+fr = "Un fichier peut avoir au plus 10\u00A0Mo. Un courriel peut avoir 10 fichiers, 25\u00A0Mo au total."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_draft_file_size`, in place of the service's own English."
+
+[api_error.mail_draft_file_type]
+en = "This type of file cannot be sent. You can send pictures, PDF, Word, Excel and PowerPoint files."
+fr = "Ce type de fichier ne peut pas être envoyé. Vous pouvez envoyer des images et des fichiers PDF, Word, Excel et PowerPoint."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_draft_file_type`, in place of the service's own English."
+
+[api_error.mail_draft_files_full]
+en = "The files in your drafts take up 50 MB. Remove some before you add more."
+fr = "Les fichiers de vos brouillons occupent 50\u00A0Mo. Retirez-en avant d'en ajouter."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_draft_files_full`, in place of the service's own English."
+
+[api_error.mail_draft_gone]
+en = "This draft no longer exists. It was sent or deleted."
+fr = "Ce brouillon n'existe plus. Il a été envoyé ou supprimé."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_draft_gone`, in place of the service's own English."
+
+[api_error.mail_files_left_out]
+en = "Some files of the original email cannot be sent."
+fr = "Certains fichiers du courriel d'origine ne peuvent pas être envoyés."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_files_left_out`, in place of the service's own English."
 
 [api_error.mail_mailbox_not_ready]
 en = "This mailbox is still being set up. Try again in a few minutes."
@@ -886,6 +994,15 @@ tier = "T2"
 state = "reviewed"
 note = "Shown on any screen when the service refuses a request with the error code `mail_no_mailbox`, in place of the service's own English."
 
+[api_error.mail_no_recipient]
+en = "Not sent. Add an address in To."
+fr = "Non envoyé. Ajoutez une adresse dans le champ À."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_no_recipient`, in place of the service's own English."
+
 [api_error.mail_not_available]
 en = "Hosted email is not available in this workspace's region yet."
 fr = "Le courriel hébergé n'est pas encore offert dans la région de cet espace de travail."
@@ -903,6 +1020,69 @@ screen = "api_error"
 tier = "T2"
 state = "reviewed"
 note = "Shown on any screen when the service refuses a request with the error code `mail_not_configured`, in place of the service's own English."
+
+[api_error.mail_opted_out]
+en = "Not sent. One of the recipients does not want messages from this workspace."
+fr = "Non envoyé. Un des destinataires ne veut pas recevoir de messages de cet espace de travail."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_opted_out`, in place of the service's own English."
+
+[api_error.mail_send_busy]
+en = "Not sent. Too many emails are being sent right now. Try again in a minute."
+fr = "Non envoyé. Trop de courriels sont envoyés en ce moment. Réessayez dans une minute."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_send_busy`, in place of the service's own English."
+
+[api_error.mail_send_refused]
+en = "Not sent. The email was refused. Check the addresses and the files, then try again."
+fr = "Non envoyé. Le courriel a été refusé. Vérifiez les adresses et les fichiers, puis réessayez."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_send_refused`, in place of the service's own English."
+
+[api_error.mail_sender_changed]
+en = "Not sent. You can no longer send from this address. Choose another one in From."
+fr = "Non envoyé. Vous ne pouvez plus envoyer à partir de cette adresse. Choisissez-en une autre dans le champ De."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_sender_changed`, in place of the service's own English."
+
+[api_error.mail_too_many_drafts]
+en = "You have 50 drafts. Delete one before you write a new email."
+fr = "Vous avez 50 brouillons. Supprimez-en un avant d'écrire un nouveau courriel."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_too_many_drafts`, in place of the service's own English."
+
+[api_error.mail_too_many_files]
+en = "This email has too many files to open one here. Open it in your mail app instead."
+fr = "Ce courriel contient trop de fichiers pour en ouvrir un ici. Ouvrez-le plutôt dans votre application de courriel."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_too_many_files`, in place of the service's own English."
+
+[api_error.mail_too_many_recipients]
+en = "Not sent. An email can have 20 recipients at most, Cc and Bcc included."
+fr = "Non envoyé. Un courriel peut avoir 20 destinataires au plus, Cc et Cci compris."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `mail_too_many_recipients`, in place of the service's own English."
 
 [api_error.mailbox_not_found]
 en = "No mailbox is connected to this workspace."
@@ -1102,6 +1282,24 @@ screen = "api_error"
 tier = "T2"
 state = "reviewed"
 note = "Shown on any screen when the service refuses a request with the error code `message_not_found`, in place of the service's own English."
+
+[api_error.message_send_in_progress]
+en = "This message is still being sent. Check the conversation in a moment."
+fr = "Ce message est toujours en cours d'envoi. Vérifiez la conversation dans un instant."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `message_send_in_progress`, in place of the service's own English."
+
+[api_error.message_send_unconfirmed]
+en = "This message may already have been sent. Check the conversation before you send it again."
+fr = "Ce message a peut-être déjà été envoyé. Vérifiez la conversation avant de l'envoyer de nouveau."
+ctx = "error"
+screen = "api_error"
+tier = "T2"
+state = "reviewed"
+note = "Shown on any screen when the service refuses a request with the error code `message_send_unconfirmed`, in place of the service's own English."
 
 [api_error.message_too_long]
 en = "That message is too long."

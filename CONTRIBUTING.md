@@ -141,6 +141,8 @@ release" says how anyone checks the signature. A tag pushed with the workflow's 
 starts no other workflow, which is why the release workflow runs the sign-off check itself;
 `release-guard.yml` still runs it on a tag pushed by hand, which is unsigned.
 
+The run waits until the maintainer approves it on its page under Actions; nothing is tagged before that.
+
 The French is signed off per release. `i18n/fr-CA/signoff.json` names who signed it off,
 the release and commit the catalogs were read at, and the SHA-256 of every catalog in
 `l10n/`; `python3 scripts/check-fr-signoff.py` fails, naming each catalog, when one

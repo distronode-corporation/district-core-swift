@@ -22,7 +22,8 @@ final class ContractFrenchTests: XCTestCase {
     private static func expected(_ code: String, _ french: String) -> String {
         switch code {
         // Apple catalogs say « Réglages » for Settings; the website says « paramètres ».
-        case "no_sending_number": french.replacingOccurrences(of: "paramètres", with: "réglages")
+        case "messaging_provider_not_configured", "no_sending_number", "provider_not_configured":
+            french.replacingOccurrences(of: "paramètres", with: "réglages")
         default: french
         }
     }

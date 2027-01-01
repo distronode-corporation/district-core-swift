@@ -167,6 +167,7 @@ enum WireTable {
         case (.workflowActionReason, "no-provider-credentials"): WireCopy.workflowActionReasonNoProviderCredentials
         case (.workflowActionReason, "no-recipient"): WireCopy.workflowActionReasonNoRecipient
         case (.workflowActionReason, "no-sending-number"): WireCopy.workflowActionReasonNoSendingNumber
+        case (.workflowActionReason, "opt-out-check-failed"): WireCopy.workflowActionReasonOptOutCheckFailed
         case (.workflowActionReason, "postmark-missing"): WireCopy.workflowActionReasonPostmarkMissing
         case (.workflowActionReason, "push-lookup-failed"): WireCopy.workflowActionReasonPushLookupFailed
         case (.workflowActionReason, "push-not-delivered"): WireCopy.workflowActionReasonPushNotDelivered

@@ -6,6 +6,24 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- 27 server error messages, in English and French: 19 for hosted mail (drafts, files, recipients
+  and sending), four for a carrier registration (already submitted, not confirmed yet, filed but not
+  updated here, and one the connected carrier account has no records of), two for a text or WhatsApp
+  message whose sending is not confirmed yet, and one each for a phone that cannot be called with a
+  code and a Linear connection that was changed meanwhile.
+- A label for a workflow email that was not sent because the do-not-contact list could not be
+  checked.
+
+### Changed
+
+- Three server error messages say what to do next: when no usable provider or phone number is there,
+  when no account or number can send the message, and when the code for a phone is wrong (the code can
+  come by call too, so the message no longer names a text).
+- A workflow step that was not sent because of the do-not-contact list says so in a full sentence
+  (it said "DNC").
+
 ## [9.3.0] - 2026-12-26
 
 This version holds two fixes and one dependency update. There is no new feature and no public API

@@ -1,11 +1,11 @@
 {
-  "signed_off_by": "Sean Dean, by approving this file's pull request. The 6 French strings new since 9.2.0 (mail_not_available, mail_not_configured, mail_no_mailbox, mail_mailbox_not_ready, mail_attachment_too_large, sending_domain_is_hosted_mail) are the website's French, copied unchanged, and are proposed as written.",
-  "release": "9.2.1",
-  "commit": "8dcea8aa2270104447cd71049e4fc779a461cd72",
+  "signed_off_by": "Sean Dean, by approving this file's pull request. The French of the 27 error messages and the workflow label new since 9.2.1, and of the four that say something else now, is the website's French, copied unchanged and proposed as written. In two of them (provider_not_configured, messaging_provider_not_configured) it says \"réglages\" for the website's \"paramètres\", the word Apple uses.",
+  "release": "9.3.1",
+  "commit": "f30f5907017863b52adbb2009d991a00fafa50bf",
   "catalogs": [
     {
       "path": "l10n/api_errors.toml",
-      "sha256": "228b02acb4f9f907bcd434c1277d15298c86b2a82a3d2136d1c76829ed4133df"
+      "sha256": "b61f0a569198bfe3ce2298a7ae8b5a5be498f4f6aaa83a60dbc7f3c7b41f4087"
     },
     {
       "path": "l10n/core.toml",
@@ -17,7 +17,7 @@
     },
     {
       "path": "l10n/wire.toml",
-      "sha256": "89e055fc681b75afea026ff450bd690dbb5826c7eb4e243bbbf5b432f9c63119"
+      "sha256": "3616cd01c7c8daf9131412a4bedf9258cc509046ebc770a7f8ca3d194b040162"
     }
   ]
 }

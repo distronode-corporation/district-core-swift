@@ -6,6 +6,11 @@ All notable changes to this package are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [9.3.1] - 2027-01-02
+
+27 new server error messages and one workflow label, and clearer words for four that were there, in
+English and French. No public API changes.
+
 ### Added
 
 - 27 server error messages, in English and French: 19 for hosted mail (drafts, files, recipients
@@ -1333,7 +1338,8 @@ on 1.0.0.
   100% line coverage, gitleaks, zizmor and a public-hygiene check, plus a macOS job
   that builds for iOS and macOS.
 
-[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.3.0...HEAD
+[Unreleased]: https://github.com/distronode-corporation/district-core-swift/compare/9.3.1...HEAD
+[9.3.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.3.1
 [9.3.0]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.3.0
 [9.2.2]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.2.2
 [9.2.1]: https://github.com/distronode-corporation/district-core-swift/releases/tag/9.2.1
